@@ -2,6 +2,8 @@
 
 **Boris Danailov · Ahmed Ben Rejeb**
 
+🔗 **Repository:** https://github.com/boris94300/ML-2026-Group-IF5 · **Web presentation:** https://soutenance-web-en.vercel.app · **Final report:** [`report/Report_Group_IF5.pdf`](report/Report_Group_IF5.pdf)
+
 Predicting Premier League match outcomes (home win / draw / away win) from pre-match Winamax odds, point-in-time Elo ratings and recent form, and testing whether the predictions beat the bookmaker.
 
 **Result:** the best model (bagging of 50 regularised logistic regressions) reaches a test log-loss of 0.970 vs 0.989 for the baseline and 0.948 for the bookmaker's closing odds. Paired bootstrap of the difference with the bookmaker: +0.023, 95% CI [−0.004; 0.048] → as good as the market, not better. Every value-betting strategy loses money on the test set.
