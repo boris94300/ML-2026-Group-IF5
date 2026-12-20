@@ -1,0 +1,379 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{codebg}{HTML}{F5F7FA}
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},frame=single,rulecolor=\color{gray!40},
+  keywordstyle=\color{navy}\bfseries,commentstyle=\color{gray}\itshape,columns=fullflexible,breaklines=true,language=Python,
+  literate={−}{{-}}1}
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=1.4em}
+\graphicspath{{figures/}}
+\newcommand{\LL}{\mathrm{LogLoss}}
+
+\title{\textbf{Can We Beat the Bookmaker?}\\[2pt]
+\large Predicting Premier League match outcomes from Winamax pre-match odds\\[2pt]
+\normalsize ML-2026 Project --- Final Report --- ESILV}
+\author{Group IF5 --- Boris Danailov \quad Ahmed Ben Rejeb}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent We treat a football betting market as a financial market: decimal odds are prices, $1/\text{odds}$ is the
+market-implied probability and the bookmaker margin is the spread. Using 374{,}292 pre-match Winamax odds
+snapshots for 275 Premier League matches (January--October 2022), team Elo ratings and recent form, we predict the
+outcome (home win / draw / away win) with probabilistic classifiers evaluated on a strictly chronological test set
+of 83 matches. Four versions were built: a logistic-regression baseline and AutoML pipeline (v0.1), tuned course
+algorithms (v0.2), ensembles (v0.3) and a neural network (v0.4). The best model, a bagging of 50 regularised
+logistic regressions, reaches a test log-loss of $0.970$, better than the baseline ($0.989$) but still above the
+bookmaker's closing probabilities ($0.948$). A paired bootstrap gives a 95\% confidence interval of
+$[-0.004;\,0.048]$ for the difference, so our best model is statistically on par with the market, not better.
+A value-betting backtest loses money for every model ($-19\%$ to $-31\%$). The market is hard to beat, and the
+report documents why, together with the governance of our AI-assisted workflow.
+\end{abstract}
+
+\section{Business scope}
+\paragraph{Problem.} Sports betting exchanges and bookmakers publish odds that move until kick-off, exactly like the
+price of an asset. For an ingénieur financier, the question is one of \emph{market efficiency}: if the odds already
+contain all available information, no model built on public information should produce better probabilities, and no
+strategy should earn a positive expected return after the margin.
+
+\paragraph{Objective.} Predict the probability of each outcome (H / D / A) of Premier League matches before kick-off,
+compare these probabilities with the bookmaker's, and test whether the difference can be turned into a profitable
+betting rule. The deliverable is a probability, not a pick: a model that says ``55\% home win'' is judged on how
+often such events happen, which is why the main metric is the log-loss.
+
+\paragraph{Link with our specialisation.} The odds are a price, the implied probability a risk-neutral-like measure,
+the margin the bid--ask spread, and the betting backtest a trading strategy with a fixed stake. The project therefore
+reproduces, on a small and well-defined market, the questions of asset pricing and strategy evaluation studied in
+financial engineering.
+
+\section{Problem formalisation and methods}
+\subsection{Formalisation}
+For match $i$ with features $x_i \in \mathbb{R}^{19}$ (all known before kick-off) and outcome
+$y_i \in \{H, D, A\}$, a model returns $\hat p(x_i) = (\hat p_H, \hat p_D, \hat p_A)$ with
+$\sum_k \hat p_k = 1$. Models are compared on
+\[
+\LL = -\frac{1}{n}\sum_{i=1}^{n} \ln \hat p_{y_i}(x_i), \qquad
+\text{Brier} = \frac{1}{n}\sum_{i=1}^{n}\sum_{k\in\{H,D,A\}}\big(\hat p_k(x_i) - \mathbb{1}[y_i=k]\big)^2,
+\]
+and on accuracy. A uniform guess gives $\LL=\ln 3 \approx 1.099$. The reference to beat is the bookmaker: with
+decimal odds $o_k$, the implied probabilities are $q_k = (1/o_k)/\sum_j (1/o_j)$, and the margin is
+$\sum_j 1/o_j - 1$ (4.7\% on average on our matches).
+
+\subsection{Algorithms}
+\begin{itemize}
+  \item \textbf{Multinomial logistic regression} (baseline): $\hat p_k \propto \exp(w_k^\top x)$, trained by minimising
+        the log-loss with an $L_2$ penalty of strength $1/C$. Interpretable, outputs calibrated probabilities.
+  \item \textbf{SVM} with Platt scaling for probabilities; \textbf{decision tree}, \textbf{random forest} and
+        \textbf{gradient boosting} (tree ensembles); \textbf{$k$-NN} (AutoML only).
+  \item \textbf{Ensembles} (v0.3): soft voting of the four tuned models; \textbf{bagging} \cite{breiman1996}: 50 copies
+        of the tuned logistic-regression pipeline, each fitted on a random 80\% of the training matches, whose
+        probabilities are averaged; \textbf{stacking}: a logistic-regression meta-model on out-of-fold probabilities.
+  \item \textbf{Multilayer perceptron} (v0.4, outside the course): one hidden ReLU layer and a softmax output,
+        trained by back-propagation on the cross-entropy, i.e. the same log-loss. Its use is motivated by the review
+        of Bunker and Thabtah \cite{bunker2019}, in which neural networks are the most studied family for sport result
+        prediction, and whose SRP-CRISP-DM framework recommends a time-ordered evaluation, as we do.
+\end{itemize}
+Elo ratings \cite{elo1978} are computed with $K = 20$ and a home advantage of 60 points:
+\[
+E_A = \frac{1}{1 + 10^{(R_B - R_A - 60)/400}}, \qquad R_A' = R_A + K\,(S_A - E_A),\quad S_A\in\{1, 0.5, 0\}.
+\]
+
+\subsection{Limitations of the approach}
+\begin{itemize}
+  \item \textbf{Small sample}: 275 usable matches; with 83 test matches every metric has a wide confidence interval.
+  \item \textbf{One bookmaker, one league, ten months}: conclusions do not generalise beyond this market.
+  \item \textbf{Non-stationarity}: the test period (August--October 2022) opens a new season after the summer transfer
+        window, while training mostly covers 2021--22.
+  \item \textbf{Redundant information}: implied probabilities and Elo both measure team strength (Spearman
+        $|\rho| = 0.95$), so the model largely reproduces the market.
+\end{itemize}
+
+\section{Methodology}
+\subsection{Data description and sources}
+\begin{itemize}
+  \item \textbf{Winamax odds}: an AWS Lambda function, written and run by an external contributor, scraped the
+        Winamax website about every 50 seconds and wrote one CSV per snapshot (Unix timestamp in the file name) to an
+        S3 bucket. Raw data: 454{,}410 snapshots for 373 matches with the odds $o_H, o_D, o_A$.
+  \item \textbf{Match results and statistics} (football-data) for the target \texttt{FTR}.
+  \item \textbf{Historical results} (\texttt{past-data.csv}, 113{,}514 matches since 1993) used only to compute
+        point-in-time Elo ratings and form.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm, every node/.style={font=\footnotesize},
+  box/.style={draw=navy, rounded corners=2pt, fill=navy!6, align=center, minimum height=10mm, text width=22mm},
+  arr/.style={-{Latex[length=2mm]}, navy}]
+\node[box] (a) {Winamax\\(Lambda, $\sim$50\,s)};
+\node[box, right=of a] (b) {S3: one CSV\\per snapshot};
+\node[box, right=of b] (c) {Cleaning\\(UTC, league,\\team names)};
+\node[box, right=of c] (d) {19 pre-match\\features};
+\node[box, right=of d] (e) {Pipeline +\\models v0.1--v0.4};
+\node[box, below=7mm of c] (f) {past-data.csv\\(Elo, form)};
+\node[box, below=7mm of e] (g) {Test: log-loss,\\bootstrap, betting};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d); \draw[arr] (d) -- (e);
+\draw[arr] (f) -| (d); \draw[arr] (e) -- (g);
+\end{tikzpicture}
+\caption{Data pipeline. Only information available before kick-off reaches the models.}
+\end{figure}
+
+\subsection{Cleaning and exploration}
+\begin{itemize}
+  \item \textbf{Wrong league}: the scrape also contained the Russian Premier League (same name); those matches were
+        removed. After cleaning: 374{,}292 snapshots, 275 matches (12 January -- 10 October 2022).
+  \item \textbf{Time zones}: snapshot timestamps are in UTC, kick-off times in UK local time. Kick-off was converted
+        from \texttt{Europe/London} to UTC before filtering; after conversion, no snapshot is taken after kick-off
+        (no in-play odds).
+  \item \textbf{Granularity}: median 49\,s between snapshots, $\sim$1{,}136 snapshots per match, but the odds change in
+        only 1.2\% of snapshots. The statistical unit is the match: each match is summarised in one row.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\linewidth]{odds_example.png}
+\caption{A real example: Watford -- Everton (11 May 2022). The market drifts away from Watford (3.55 $\to$ 5.70);
+the match ends 0--0. An odds movement is information, not certainty.}
+\end{figure}
+
+\paragraph{Missing values.} The odds file has no missing value, no duplicated row, and odds between 1.05 and 40. A
+median imputer is still placed inside the pipeline as a safeguard for future data.
+
+\paragraph{Imbalanced data.} Home wins 46.2\%, away wins 31.6\%, draws 22.2\%. Draws are the minority class but not
+a rare one. We did \emph{not} oversample (no SMOTE): resampling distorts the probabilities we want to compare with the
+market. Imbalance is handled through the metric (log-loss, Brier) rather than the data.
+
+\paragraph{Outliers.} Extreme odds (up to 40) correspond to real heavy favourites and are kept; volatility features
+are standardised inside the pipeline.
+
+\paragraph{Features (19).} Market: normalised implied probabilities (\texttt{p\_home}, \texttt{p\_draw},
+\texttt{p\_away}), margin, change between first and last snapshot (\texttt{h/d/a\_delta}), volatility
+(\texttt{h/d/a\_vol}), number of changes. Strength: point-in-time Elo of both teams and their difference. Form:
+points and goal difference over the last five league matches strictly before the match. \textbf{Excluded}: shots,
+corners, cards and goals of the match itself, which are only known after the final whistle (data leakage).
+
+\paragraph{Statistical analysis.} Shapiro--Wilk rejects normality for most features, so we compare each feature
+across H, D and A with the non-parametric Kruskal--Wallis test \cite{kruskal1952} (Figure~\ref{fig:kw}). Implied
+probabilities, Elo difference, odds volatility and form are significant ($p<0.001$); the margin and the change in
+draw odds are not. The target being nominal, its association with the bookmaker favourite is measured with a
+$\chi^2$ test: $\chi^2 = 47.6$, $p<0.001$, Cramér's $V = 0.42$ (moderate). Spearman correlations show strong
+redundancy between implied probabilities and Elo ($|\rho|=0.95$) and between the two form measures ($0.86$); we keep
+them and let regularisation and feature selection handle it.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{.49\linewidth}\centering\includegraphics[width=\linewidth]{kruskal.png}\end{minipage}\hfill
+\begin{minipage}{.44\linewidth}\centering\includegraphics[width=\linewidth]{spearman.png}\end{minipage}
+\caption{Left: Kruskal--Wallis $H$ per feature (grey: not significant). Right: Spearman correlations.}
+\label{fig:kw}
+\end{figure}
+
+\subsection{Data splitting for train and test}
+The split is \textbf{chronological, without shuffling}: training = first 192 matches (12 January -- 6 August 2022),
+test = last 83 matches (6 August -- 10 October 2022), used \emph{once}, at the end. Hyperparameters are chosen by
+\texttt{GridSearchCV} with \texttt{TimeSeriesSplit(5)} inside the training set, so every validation block lies after
+its training block. Imputation, scaling and feature selection are steps of a scikit-learn \texttt{Pipeline}
+\cite{sklearn}, hence fitted on training folds only. The only exception is stacking: \texttt{StackingClassifier}
+needs folds covering every training row, which \texttt{TimeSeriesSplit} cannot provide, so its meta-model uses
+\texttt{StratifiedKFold(5)} inside the training set; the test set stays strictly in the future.
+
+\subsection{Algorithm implementation and hyperparameters}
+\begin{lstlisting}
+lr = Pipeline([("imputer", SimpleImputer(strategy="median")), ("scaler", StandardScaler()),
+               ("select", SelectKBest(f_classif)), ("model", LogisticRegression(max_iter=2000))])
+grid = {"select__k": [5, 10, "all"], "model__C": [0.003, 0.01, 0.03, 0.1, 0.3]}
+gs = GridSearchCV(lr, grid, cv=TimeSeriesSplit(n_splits=5), scoring="neg_log_loss",
+                  return_train_score=True).fit(X_tr, y_tr)
+bagging = BaggingClassifier(gs.best_estimator_, n_estimators=50, max_samples=0.8, random_state=42)
+\end{lstlisting}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{llXcc}
+\toprule
+Version & Model & Selected hyperparameters & Train LL & CV LL\\
+\midrule
+v0.1 & Baseline logistic regression & $C=0.01$ (all features) & -- & 0.981\\
+v0.1 & AutoML (6 model families) & logistic regression, $C=0.1$, $k=5$ & 0.931 & 0.972\\
+v0.2 & Logistic regression & $C=0.03$, $k=5$ & 0.946 & 0.966\\
+v0.2 & SVM & linear kernel, $C=0.3$, $k=5$ & 0.964 & 0.975\\
+v0.2 & Random forest & 300 trees, depth 4, leaf $\geq 10$, \texttt{sqrt} & 0.835 & 0.982\\
+v0.2 & Gradient boosting & 60 trees, depth 1, lr 0.02, subsample 0.7 & 0.828 & 1.005\\
+v0.3 & Bagging & 50 $\times$ tuned LR pipeline, 80\% of matches & -- & --\\
+v0.3 & Stacking & 4 tuned models, meta LR $C=0.1$ & -- & --\\
+v0.4 & MLP & one layer of 8 neurons, $\alpha=10$, no early stopping & 0.908 & 0.974\\
+\bottomrule
+\end{tabularx}
+\caption{Hyperparameters selected by time-series cross-validation (LL = log-loss). The AutoML winner kept five
+features: \texttt{p\_home}, \texttt{p\_away}, \texttt{elo\_home}, \texttt{elo\_diff}, \texttt{a\_vol}.}
+\end{table}
+All results are reproducible with \texttt{random\_state=42} and the pinned \texttt{requirements.txt}.
+
+\section{Results}
+\subsection{Metrics on the test set}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{llccc}
+\toprule
+Model & Version & Accuracy & Log-loss & Brier\\
+\midrule
+Prior (class frequencies) & ref. & 0.506 & 1.072 & 0.645\\
+\textbf{Bookmaker (closing odds)} & ref. & 0.542 & \textbf{0.948} & \textbf{0.564}\\
+\midrule
+Baseline logistic regression & v0.1 & 0.518 & 0.989 & 0.591\\
+AutoML & v0.1 & 0.542 & 0.981 & 0.584\\
+Logistic regression (tuned) & v0.2 & 0.542 & 0.975 & 0.580\\
+SVM (tuned) & v0.2 & 0.542 & 1.005 & 0.592\\
+Random forest (tuned) & v0.2 & 0.530 & 1.028 & 0.615\\
+Gradient boosting (tuned) & v0.2 & 0.542 & 1.007 & 0.597\\
+Soft voting & v0.3 & 0.542 & 0.996 & 0.591\\
+\textbf{Bagging (logistic regression)} & v0.3 & 0.530 & \textbf{0.970} & \textbf{0.579}\\
+Stacking & v0.3 & 0.542 & 1.004 & 0.595\\
+MLP neural network & v0.4 & 0.458 & 1.026 & 0.619\\
+\bottomrule
+\end{tabular}
+\caption{Results on the 83 test matches. The bagging model is retained as our final model.}
+\label{tab:res}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=.72\linewidth]{all_versions.png}
+\caption{Test log-loss of every version against the baseline (dashed) and the bookmaker (red).}
+\end{figure}
+
+\subsection{Overfitting, underfitting and imbalance}
+Figure~\ref{fig:gap} compares training and cross-validation log-loss. Linear models show a small gap (0.01--0.02):
+they generalise. Tree ensembles reach much lower training loss (0.83) than validation loss (0.98--1.01) despite
+strong regularisation (depth 1--4, leaves $\geq 10$): 192 matches are not enough for them. The baseline sweep showed
+the same for logistic regression without regularisation ($C=1$: train 0.79 vs CV 1.21). The MLP was first unstable
+(test log-loss between 0.97 and 1.59 depending on the seed with early stopping); a strong $L_2$ penalty
+($\alpha=10$) without early stopping stabilised it: over ten seeds its test log-loss is $1.015 \pm 0.017$.
+
+\begin{figure}[H]
+\centering\includegraphics[width=.72\linewidth]{train_cv_gap.png}
+\caption{Training vs cross-validation log-loss of the tuned v0.2--v0.4 models.}
+\label{fig:gap}
+\end{figure}
+
+\textbf{Imbalance.} No model predicts draws: the best model misses all 22 test draws, exactly like the bookmaker
+favourite (Figure~\ref{fig:cm}). This is not a bug of the classifier but a property of the problem: a draw is almost
+never the single most likely outcome (its implied probability never exceeds 32\% in our data), so the arg-max never selects it.
+The probabilities, however, do give draws their share, which is what the log-loss measures.
+
+\begin{figure}[H]
+\centering\includegraphics[width=.9\linewidth]{confusion.png}
+\caption{Confusion matrices on the test set (rows: actual, columns: predicted): bookmaker, baseline, best model.}
+\label{fig:cm}
+\end{figure}
+
+\subsection{Evaluation and comparison with the baseline and the market}
+\paragraph{Against the baseline.} The bagging model improves the log-loss from 0.989 to 0.970 and the Brier score
+from 0.591 to 0.579. Averaging 50 logistic regressions fitted on different 80\% subsamples reduces the variance of a
+model trained on only 192 matches \cite{breiman1996}.
+
+\paragraph{Against the market.} The bookmaker remains ahead. Because 83 matches give noisy averages, we estimate the
+uncertainty of the difference with a \emph{paired} bootstrap \cite{efron1993}: the per-match log-loss difference
+$d_i = \ell_i^{\text{model}} - \ell_i^{\text{book}}$ is resampled 2{,}000 times. The mean difference is $+0.023$ with a
+95\% interval of $[-0.004;\,0.048]$, which contains 0 (Figure~\ref{fig:boot}). For accuracy, the bootstrap intervals
+of the bookmaker and AutoML both span $[0.43;\,0.65]$. Our best model is therefore \emph{statistically
+indistinguishable} from the market --- as good, not better.
+
+\begin{figure}[H]
+\centering\includegraphics[width=.7\linewidth]{bootstrap.png}
+\caption{Paired bootstrap of the log-loss difference between the best model and the bookmaker.}
+\label{fig:boot}
+\end{figure}
+
+\paragraph{Economic test.} A model is only useful to a bettor if it finds mispriced odds. Rule: bet one unit on the
+outcome with the highest expected value when $\hat p_k \, o_k - 1 > 0$. Every model loses on the test set
+(Figure~\ref{fig:roi}): $-18.8\%$ (baseline, 83 bets), $-18.9\%$ (AutoML, 67 bets), $-27.7\%$ (MLP, 82 bets) and
+$-30.5\%$ (bagging, 78 bets). Simply backing the favourite loses $-7.1\%$, close to the average margin: that is the
+price paid to the market. The positive ``value'' detected by the models comes from their errors, not from mispriced
+odds. Only fixed stakes were tested; a Kelly-type sizing was planned but not implemented.
+
+\begin{figure}[H]
+\centering\includegraphics[width=.72\linewidth]{roi.png}
+\caption{Return of the value-betting rule on the 83 test matches (fixed 1-unit stake).}
+\label{fig:roi}
+\end{figure}
+
+\section{Discussion and conclusion}
+\paragraph{What the results mean.} On this market the closing odds are an excellent probability forecast. Our best
+model matches them within statistical noise but does not beat them, and no betting rule built on it earns money. This
+is consistent with Kaunitz et al.\ \cite{kaunitz2017}, who use the consensus of bookmaker odds as an accurate
+estimate of true probabilities, and with Hubáček et al.\ \cite{hubacek2019}, who show that profit requires a model
+decorrelated from the bookmaker. Our selected features are mostly the market's own probabilities, so the model
+largely reproduces the market rather than disagreeing with it.
+
+\paragraph{Failure modes, honestly.}
+\begin{itemize}
+  \item \textbf{Draws} are never predicted, by us or by the favourite; any accuracy-based strategy ignores 22\% of
+        matches.
+  \item \textbf{Complex models fail} (forests, boosting, stacking, MLP): with 192 training matches the variance cost
+        exceeds any gain in flexibility.
+  \item \textbf{Small test set}: a few results changing would reorder the models; all conclusions carry the confidence
+        intervals above.
+  \item \textbf{Regime change}: a new season, promoted teams and transfers make the test distribution shift away from
+        training; Elo partly adapts, form features restart.
+\end{itemize}
+
+\paragraph{How we tackled the business case.} We built a leakage-free, reproducible pipeline (point-in-time features,
+chronological evaluation, everything inside scikit-learn pipelines), compared four versions of models with the right
+probabilistic metric, quantified uncertainty and tested the economic value. The answer to ``can we beat the
+bookmaker?'' is \emph{no, not with public pre-match information and 275 matches} --- and this negative result is
+itself evidence of market efficiency.
+
+\paragraph{Next steps.} (1) Several seasons of public odds (football-data.co.uk) to grow the sample before using
+complex models; (2) a dedicated draw / no-draw model and probability calibration (Platt, isotonic); (3) features
+decorrelated from the market (line-ups, injuries, expected goals); (4) stake sizing (Kelly) and a multi-bookmaker
+comparison to look for the best price.
+
+\section{Use of AI and governance}
+Following the course policy and Ruta et al.\ \cite{ruta2025}, generative AI (Claude) was used as an engineering
+accelerator --- code scaffolding, plotting, drafting text --- never as an autonomous analyst. Every high-stakes
+interaction is logged in \texttt{ai\_governance/PROMPT\_LOG.md} with the bare prompt, why it failed, and the
+constrained prompt (data schema, leakage boundary, test and assumptions, fallback). Flaws caught in AI outputs are
+listed in \texttt{AI\_AUDIT.md}; the most important ones were a look-ahead Elo rating computed with future matches, a
+Pearson correlation on a nominal target, a UTC/UK time-zone mismatch that let in-play odds in, a decision threshold
+chosen on the full data, and an unstable neural network. Each was fixed and verified in the notebooks. This report was
+drafted with AI assistance from our notebooks and audited by both authors; all figures and numbers come from the
+notebooks run with seed 42. Module ownership is documented in \texttt{CONTRIBUTIONS.md}: Ahmed Ben Rejeb --- data
+ingestion and cleaning (M1), statistical analysis and critical comparison (M3); Boris Danailov --- feature engineering
+(M2), modelling and evaluation (M4).
+
+\begin{thebibliography}{9}\small
+\bibitem{breiman1996} L.~Breiman. Bagging predictors. \emph{Machine Learning}, 24(2):123--140, 1996.
+\bibitem{bunker2019} R.~P. Bunker and F.~Thabtah. A machine learning framework for sport result prediction.
+  \emph{Applied Computing and Informatics}, 15(1):27--33, 2019. doi:10.1016/j.aci.2017.09.005.
+\bibitem{efron1993} B.~Efron and R.~J. Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
+\bibitem{elo1978} A.~E. Elo. \emph{The Rating of Chessplayers, Past and Present}. Arco, 1978.
+\bibitem{hubacek2019} O.~Hubáček, G.~Šourek and F.~Železný. Exploiting sports-betting market using machine
+  learning. \emph{International Journal of Forecasting}, 35(2):783--796, 2019.
+\bibitem{kaunitz2017} L.~Kaunitz, S.~Zhong and J.~Kreiner. Beating the bookies with their own numbers --- and how
+  the online sports betting market is rigged. arXiv:1710.02824, 2017.
+\bibitem{kruskal1952} W.~H. Kruskal and W.~A. Wallis. Use of ranks in one-criterion variance analysis.
+  \emph{Journal of the American Statistical Association}, 47(260):583--621, 1952.
+\bibitem{sklearn} F.~Pedregosa et al. Scikit-learn: Machine learning in Python. \emph{Journal of Machine Learning
+  Research}, 12:2825--2830, 2011.
+\bibitem{ruta2025} Ruta et al. ChatGPT for univariate statistics: validation of AI-assisted data analysis in
+  healthcare research. \emph{Journal of Medical Internet Research}, 2025. PMC11845875.
+\end{thebibliography}
+\end{document}

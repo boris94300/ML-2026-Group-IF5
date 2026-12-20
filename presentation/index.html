@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can we beat the bookmaker? — ML Project IF5</title>
+<meta name="claude:search" content="A 13-slide dark presentation navigated with the arrow keys. It explains a machine learning project that predicts Premier League matches from betting odds, with charts and buttons that show the Python code on the slide. PowerPoint-style slideshow.">
+<style>
+:root{--bg:#0E1117;--panel:#161C25;--panel2:#1E2632;--text:#E6EDF3;--muted:#8B949E;--teal:#2DD4BF;--amber:#F5B041;--blue:#5B8DEF;--red:#F0605D;--grid:#232A33;--line:#2A3340}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#07090C;color:var(--text);font-family:"Segoe UI",Calibri,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;background:var(--bg);transform-origin:center center;overflow:hidden;flex:none}
+.slide{position:absolute;inset:0;padding:30px 56px 40px;display:none;flex-direction:column}
+.slide.active{display:flex;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--teal)}
+h2{font-size:34px;font-weight:700;margin:6px 0 22px;line-height:1.15;max-width:960px}
+.num{position:absolute;right:30px;bottom:16px;font-size:12px;color:var(--muted)}
+.card{background:var(--panel);border-radius:12px;padding:22px 24px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:22px}
+.col{display:flex;flex-direction:column;gap:14px}
+.ico{width:46px;height:46px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;flex:none}
+.ico svg{width:22px;height:22px}
+.mono{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+.big{font-size:42px;font-weight:700;line-height:1}
+.teal{color:var(--teal)}.amber{color:var(--amber)}.blue{color:var(--blue)}.red{color:var(--red)}
+ul.b{list-style:none;display:flex;flex-direction:column;gap:7px}
+ul.b li{padding-left:16px;position:relative;color:var(--muted);font-size:16.5px;line-height:1.35}
+ul.b li:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.formula{font-family:Consolas,"Courier New",monospace;color:var(--teal);font-size:15px}
+/* chips + popups */
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:Consolas,"Courier New",monospace;font-size:13px;color:var(--teal);background:var(--panel2);border:1px solid var(--teal);border-radius:7px;padding:5px 11px;cursor:pointer;user-select:none;white-space:nowrap;transition:background .15s}
+.chip:hover{background:#21414A}
+.chip.sm{font-size:12px;padding:3px 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.toprights{position:absolute;top:28px;right:56px;display:flex;gap:8px}
+.pop{position:absolute;left:56px;right:56px;top:96px;bottom:40px;background:#0A0D12;border:1px solid var(--teal);border-radius:12px;padding:22px 28px;display:none;flex-direction:column;z-index:20;box-shadow:0 20px 60px rgba(0,0,0,.6);cursor:pointer}
+.pop.open{display:flex;animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+.pop .ph{display:flex;align-items:baseline;gap:14px;margin-bottom:14px}
+.pop .ph b{color:var(--teal);font-size:19px}
+.pop .ph span{color:var(--muted);font-size:12px;font-style:italic}
+.pop .ph .f{margin-left:auto;color:var(--amber);font-family:Consolas,"Courier New",monospace;font-size:14px;font-style:normal}
+.pop pre{font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:19px;line-height:1.55;color:var(--text);white-space:pre;overflow:auto;flex:1}
+.pop pre .c{color:var(--muted);font-style:italic}.pop pre .s{color:var(--amber)}.pop pre .k{color:var(--blue)}.pop pre .n{color:var(--teal)}
+/* bars */
+.hb{display:grid;grid-template-columns:220px 1fr;gap:7px 12px;align-items:center;font-size:13.5px}
+.hb .l{text-align:right;color:var(--muted)}
+.hb .t{height:22px;position:relative}
+.hb .t i{display:block;height:100%;border-radius:0 4px 4px 0;background:#3A4656}
+.hb .t em{position:absolute;top:2px;font-style:normal;font-size:12.5px;color:var(--text)}
+.ctitle{font-size:14px;color:var(--text);margin-bottom:12px;font-weight:600}
+.vb{display:flex;align-items:flex-end;gap:26px;height:100%}
+.vb .g{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.vb .bars{display:flex;gap:6px;align-items:flex-end;flex:1;width:100%;justify-content:center}
+.vb .bar{width:38px;border-radius:4px 4px 0 0;position:relative}
+.vb .bar em{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;white-space:nowrap}
+.vb .lab{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+.legend{display:flex;gap:18px;font-size:12.5px;color:var(--muted);justify-content:center;margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+/* nav + notes */
+#nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;opacity:0;transition:opacity .2s;z-index:50}
+#nav:hover{opacity:1}
+#nav button{background:#1E2632;color:var(--text);border:1px solid #2A3340;border-radius:6px;padding:5px 11px;cursor:pointer;font-size:13px}
+#nav span{font-size:12px;color:var(--muted);min-width:48px;text-align:center}
+#notes{position:fixed;left:0;right:0;bottom:0;background:rgba(14,17,23,.97);border-top:1px solid var(--line);padding:14px 26px 50px;font-size:15px;line-height:1.5;display:none;z-index:40;white-space:pre-wrap;max-height:42vh;overflow:auto}
+#notes.open{display:block}
+#help{position:fixed;top:10px;right:14px;font-size:11px;color:#4B5563;z-index:50;transition:opacity 1s}
+table.cm{border-collapse:separate;border-spacing:3px}
+table.cm td{width:84px;height:46px;text-align:center;font-size:20px;font-weight:700;background:var(--panel);border-radius:4px}
+table.cm td.h{background:transparent;font-size:12px;color:var(--muted);font-weight:400}
+table.cm td.z{background:#3A2328}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<!-- 1 TITRE -->
+<section class="slide" data-notes="BORIS — 0:20
+• Introduce both of us.
+• The question: can a betting market be beaten by a machine learning model?
+• The plan: data → pipeline → models → betting test."
+style="background:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201280%20720%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23232A33%27%20stroke-width%3D%273%27%3E%3Crect%20x%3D%2740%27%20y%3D%2740%27%20width%3D%271200%27%20height%3D%27640%27%2F%3E%3Cline%20x1%3D%27640%27%20y1%3D%2740%27%20x2%3D%27640%27%20y2%3D%27680%27%2F%3E%3Ccircle%20cx%3D%27640%27%20cy%3D%27360%27%20r%3D%2795%27%2F%3E%3Crect%20x%3D%2740%27%20y%3D%27200%27%20width%3D%27190%27%20height%3D%27320%27%2F%3E%3Crect%20x%3D%271050%27%20y%3D%27200%27%20width%3D%27190%27%20height%3D%27320%27%2F%3E%3Crect%20x%3D%2740%27%20y%3D%27285%27%20width%3D%2770%27%20height%3D%27150%27%2F%3E%3Crect%20x%3D%271170%27%20y%3D%27285%27%20width%3D%2770%27%20height%3D%27150%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E) center/cover;justify-content:center;padding-left:80px">
+<div class="ico" style="margin-bottom:22px"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zm-48 0l-.003-.282-26.064 22.741-62.679-58.5 16.454-84.355 34.303 3.072c-24.889-34.216-60.004-60.089-100.709-73.141l13.651 31.939L256 139l-74.953-41.525 13.651-31.939c-40.631 13.028-75.78 38.87-100.709 73.141l34.565-3.073 16.192 84.355-62.678 58.5-26.064-22.741-.003.282c0 43.015 13.497 83.952 38.472 117.991l7.704-33.897 85.138 10.447 36.301 77.826-29.902 17.786c40.202 13.122 84.29 13.148 124.572 0l-29.902-17.786 36.301-77.826 85.138-10.447 7.704 33.897C442.503 339.952 456 299.015 456 256zm-248.102 69.571l-29.894-91.312L256 177.732l77.996 56.527-29.622 91.312h-96.476z"></path></svg></div>
+<div class="kicker">MACHINE LEARNING PROJECT · ESILV · ML-2026</div>
+<div style="font-size:60px;font-weight:700;margin:12px 0 10px">Can we beat the bookmaker?</div>
+<div class="muted" style="font-size:23px">Predicting Premier League matches from Winamax odds</div>
+<div style="font-size:17px;margin-top:70px">Boris Danailov · Ahmed Ben Rejeb · Group IF5</div>
+</section>
+<!-- 2 COTE = PRIX -->
+<section class="slide" data-notes="BORIS — 0:40
+• Link with finance: odds = price of an asset, 1/odds = implied probability.
+• The bookmaker margin plays the role of the spread (4.7% on average on our matches).
+• Market efficiency question: can we find mispriced odds?">
+<div class="kicker">THE MARKET</div><h2>Odds are a price</h2>
+<div class="row" style="flex:1">
+<div class="card col" style="flex:1"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M0 252.118V48C0 21.49 21.49 0 48 0h204.118a48 48 0 0 1 33.941 14.059l211.882 211.882c18.745 18.745 18.745 49.137 0 67.882L293.823 497.941c-18.745 18.745-49.137 18.745-67.882 0L14.059 286.059A48 48 0 0 1 0 252.118zM112 64c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48z"></path></svg></div><div style="font-size:21px;font-weight:700">Odds = price</div><div class="muted" style="font-size:17px;line-height:1.45">Odds of 2.00 pay €2 for every €1 staked if the bet wins.</div></div>
+<div class="card col" style="flex:1"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M112 224c61.9 0 112-50.1 112-112S173.9 0 112 0 0 50.1 0 112s50.1 112 112 112zm0-160c26.5 0 48 21.5 48 48s-21.5 48-48 48-48-21.5-48-48 21.5-48 48-48zm224 224c-61.9 0-112 50.1-112 112s50.1 112 112 112 112-50.1 112-112-50.1-112-112-112zm0 160c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zM392.3.2l31.6-.1c19.4-.1 30.9 21.8 19.7 37.8L77.4 501.6a23.95 23.95 0 0 1-19.6 10.2l-33.4.1c-19.5 0-30.9-21.9-19.7-37.8l368-463.7C377.2 4 384.5.2 392.3.2z"></path></svg></div><div style="font-size:21px;font-weight:700">Price = probability</div><div class="muted" style="font-size:17px;line-height:1.45">1 / odds gives the probability the market assigns to the outcome: 1 / 2.00 = 50%.</div></div>
+<div class="card col" style="flex:1"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M256 336h-.02c0-16.18 1.34-8.73-85.05-181.51-17.65-35.29-68.19-35.36-85.87 0C-2.06 328.75.02 320.33.02 336H0c0 44.18 57.31 80 128 80s128-35.82 128-80zM128 176l72 144H56l72-144zm511.98 160c0-16.18 1.34-8.73-85.05-181.51-17.65-35.29-68.19-35.36-85.87 0-87.12 174.26-85.04 165.84-85.04 181.51H384c0 44.18 57.31 80 128 80s128-35.82 128-80h-.02zM440 320l72-144 72 144H440zm88 128H352V153.25c23.51-10.29 41.16-31.48 46.39-57.25H528c8.84 0 16-7.16 16-16V48c0-8.84-7.16-16-16-16H383.64C369.04 12.68 346.09 0 320 0s-49.04 12.68-63.64 32H112c-8.84 0-16 7.16-16 16v32c0 8.84 7.16 16 16 16h129.61c5.23 25.76 22.87 46.96 46.39 57.25V448H112c-8.84 0-16 7.16-16 16v32c0 8.84 7.16 16 16 16h416c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16z"></path></svg></div><div style="font-size:21px;font-weight:700">Margin = spread</div><div class="muted" style="font-size:17px;line-height:1.45">The probabilities add up to more than 100%: that is the bookmaker margin (4.7% on average here).</div></div>
+</div>
+<div class="card" style="margin-top:22px;font-size:20px;line-height:1.45;padding:26px 28px"><b class="teal">Our question&nbsp;&nbsp;</b>If the market is efficient, its probabilities are the best possible. Can a model that combines odds movements, team strength and recent form do better?</div>
+</section>
+<!-- 3 DEMARCHE -->
+<section class="slide" data-notes="BORIS — 0:25
+• The storyline in 5 steps.
+• Who did what: Ahmed the cleaning and statistical analysis, Boris the collection, features and models.
+• Go fast: each step has its own slide.">
+<div class="kicker">THE APPROACH</div><h2>Five steps, from raw odds to strategy</h2>
+<div class="row" style="align-items:center;margin:auto 0">
+<div class="card" style="flex:1;height:300px;display:flex;flex-direction:column"><div class="big teal" style="font-size:44px">01</div><b style="font-size:22px;margin-top:22px">Collection</b><div class="muted" style="font-size:16px;margin-top:6px;line-height:1.4">Winamax odds,<br>results, history</div><b class="teal" style="font-size:15px;margin-top:auto">Boris</b></div><div class="muted" style="font-size:20px">→</div><div class="card" style="flex:1;height:300px;display:flex;flex-direction:column"><div class="big blue" style="font-size:44px">02</div><b style="font-size:22px;margin-top:22px">Cleaning</b><div class="muted" style="font-size:16px;margin-top:6px;line-height:1.4">UTC, live odds,<br>team names</div><b class="blue" style="font-size:15px;margin-top:auto">Ahmed</b></div><div class="muted" style="font-size:20px">→</div><div class="card" style="flex:1;height:300px;display:flex;flex-direction:column"><div class="big teal" style="font-size:44px">03</div><b style="font-size:22px;margin-top:22px">Features</b><div class="muted" style="font-size:16px;margin-top:6px;line-height:1.4">Odds, Elo,<br>recent form</div><b class="teal" style="font-size:15px;margin-top:auto">Boris</b></div><div class="muted" style="font-size:20px">→</div><div class="card" style="flex:1;height:300px;display:flex;flex-direction:column"><div class="big blue" style="font-size:44px">04</div><b style="font-size:22px;margin-top:22px">Analysis</b><div class="muted" style="font-size:16px;margin-top:6px;line-height:1.4">Statistical tests,<br>market comparison</div><b class="blue" style="font-size:15px;margin-top:auto">Ahmed</b></div><div class="muted" style="font-size:20px">→</div><div class="card" style="flex:1;height:300px;display:flex;flex-direction:column"><div class="big teal" style="font-size:44px">05</div><b style="font-size:22px;margin-top:22px">Models</b><div class="muted" style="font-size:16px;margin-top:6px;line-height:1.4">v0.1 → v0.4<br>+ betting test</div><b class="teal" style="font-size:15px;margin-top:auto">Boris</b></div>
+</div>
+<div class="muted" style="font-size:17px;margin-bottom:20px">All the code fits in two Python notebooks (scikit-learn), delivered with the data, the reports and the AI governance files in a reproducible zip. The code is shown directly on the slides: click the buttons <span class="chip sm" style="cursor:default">&lt;/&gt;</span>.</div>
+</section>
+<!-- 4 COLLECTE -->
+<section class="slide" data-notes="BORIS — 0:45
+• The odds were collected by an external contributor: an AWS Lambda function scraped Winamax about every 50 s and wrote one CSV per snapshot to an S3 bucket (Unix timestamp in the file name).
+• 454,410 snapshots for 373 matches.
+• Real example: Watford–Everton, Watford's odds rise from 3.55 to 5.70… result 0-0. An odds movement is information, not certainty.
+• Two extra public sources: match results/stats and 30 years of history.">
+<div class="kicker">DATA COLLECTION</div><h2>A bot that records the odds every 50 seconds</h2>
+<div class="row" style="flex:1;align-items:center">
+<div class="col" style="width:340px;flex:none;gap:16px">
+<div class="card" style="display:flex;gap:16px;align-items:center;padding:20px 22px"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 496 512" color="#F5B041" style="color:#F5B041" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M336.5 160C322 70.7 287.8 8 248 8s-74 62.7-88.5 152h177zM152 256c0 22.2 1.2 43.5 3.3 64h185.3c2.1-20.5 3.3-41.8 3.3-64s-1.2-43.5-3.3-64H155.3c-2.1 20.5-3.3 41.8-3.3 64zm324.7-96c-28.6-67.9-86.5-120.4-158-141.6 24.4 33.8 41.2 84.7 50 141.6h108zM177.2 18.4C105.8 39.6 47.8 92.1 19.3 160h108c8.7-56.9 25.5-107.8 49.9-141.6zM487.4 192H372.7c2.1 21 3.3 42.5 3.3 64s-1.2 43-3.3 64h114.6c5.5-20.5 8.6-41.8 8.6-64s-3.1-43.5-8.5-64zM120 256c0-21.5 1.2-43 3.3-64H8.6C3.2 212.5 0 233.8 0 256s3.2 43.5 8.6 64h114.6c-2-21-3.2-42.5-3.2-64zm39.5 96c14.5 89.3 48.7 152 88.5 152s74-62.7 88.5-152h-177zm159.3 141.6c71.4-21.2 129.4-73.7 158-141.6h-108c-8.8 56.9-25.6 107.8-50 141.6zM19.3 352c28.6 67.9 86.5 120.4 158 141.6-24.4-33.8-41.2-84.7-50-141.6h-108z"></path></svg></div><div><b style="font-size:19px">Winamax website</b><div class="muted" style="font-size:15px">odds 1 / X / 2</div></div></div><div class="muted" style="text-align:center;margin:-8px 0">↓</div><div class="card" style="display:flex;gap:16px;align-items:center;padding:20px 22px"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" color="#F5B041" style="color:#F5B041" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M537.6 226.6c4.1-10.7 6.4-22.4 6.4-34.6 0-53-43-96-96-96-19.7 0-38.1 6-53.3 16.2C367 64.2 315.3 32 256 32c-88.4 0-160 71.6-160 160 0 2.7.1 5.4.2 8.1C40.2 219.8 0 273.2 0 336c0 79.5 64.5 144 144 144h368c70.7 0 128-57.3 128-128 0-61.9-44-113.6-102.4-125.4z"></path></svg></div><div><b style="font-size:19px">AWS Lambda</b><div class="muted" style="font-size:15px">triggered every ~50 s</div></div></div><div class="muted" style="text-align:center;margin:-8px 0">↓</div><div class="card" style="display:flex;gap:16px;align-items:center;padding:20px 22px"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="#F5B041" style="color:#F5B041" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M448 73.143v45.714C448 159.143 347.667 192 224 192S0 159.143 0 118.857V73.143C0 32.857 100.333 0 224 0s224 32.857 224 73.143zM448 176v102.857C448 319.143 347.667 352 224 352S0 319.143 0 278.857V176c48.125 33.143 136.208 48.572 224 48.572S399.874 209.143 448 176zm0 160v102.857C448 479.143 347.667 512 224 512S0 479.143 0 438.857V336c48.125 33.143 136.208 48.572 224 48.572S399.874 369.143 448 336z"></path></svg></div><div><b style="font-size:19px">Bucket S3</b><div class="muted" style="font-size:15px">one timestamped CSV per snapshot</div></div></div>
+<div class="muted" style="font-size:13px;margin-top:4px">+ match results and statistics (football-data) and 113,514 historical matches since 1993 for Elo and form.</div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column">
+<div class="ctitle">Watford – Everton, 11 May 2022: Winamax odds over 7 days</div>
+<svg viewBox="0 0 800 330" style="width:100%;font:12px Segoe UI,Arial;fill:#8B949E"><line x1="44" x2="788" y1="227.6" y2="227.6" stroke="#232A33"/><text x="36" y="231.6" text-anchor="end">2</text><line x1="44" x2="788" y1="173.2" y2="173.2" stroke="#232A33"/><text x="36" y="177.2" text-anchor="end">3</text><line x1="44" x2="788" y1="118.8" y2="118.8" stroke="#232A33"/><text x="36" y="122.8" text-anchor="end">4</text><line x1="44" x2="788" y1="64.4" y2="64.4" stroke="#232A33"/><text x="36" y="68.4" text-anchor="end">5</text><line x1="44" x2="788" y1="10.0" y2="10.0" stroke="#232A33"/><text x="36" y="14.0" text-anchor="end">6</text><text x="62.1" y="300" text-anchor="middle">-160</text><text x="152.9" y="300" text-anchor="middle">-140</text><text x="243.6" y="300" text-anchor="middle">-120</text><text x="334.3" y="300" text-anchor="middle">-100</text><text x="425.1" y="300" text-anchor="middle">-80</text><text x="515.8" y="300" text-anchor="middle">-60</text><text x="606.5" y="300" text-anchor="middle">-40</text><text x="697.3" y="300" text-anchor="middle">-20</text><text x="788.0" y="300" text-anchor="middle">0</text>
+<path d="M44.0,151.4H53.1V151.4H62.1V151.4H71.2V151.4H80.3V151.4H89.4V151.4H98.4V151.4H107.5V151.4H116.6V151.4H125.7V151.4H134.7V151.4H143.8V151.4H152.9V151.4H162.0V151.4H171.0V151.4H180.1V151.4H189.2V151.4H198.2V151.4H207.3V151.4H216.4V151.4H225.5V151.4H234.5V151.4H243.6V151.4H252.7V151.4H261.8V151.4H270.8V151.4H279.9V151.4H289.0V151.4H298.0V151.4H307.1V151.4H316.2V151.4H325.3V151.4H334.3V151.4H343.4V151.4H352.5V151.4H361.6V151.4H370.6V151.4H379.7V151.4H388.8V151.4H397.9V151.4H406.9V151.4H416.0V151.4H425.1V151.4H434.1V148.7H443.2V148.7H452.3V148.7H461.4V148.7H470.4V146.0H479.5V146.0H488.6V146.0H497.7V146.0H506.7V140.6H515.8V140.6H524.9V140.6H534.0V140.6H543.0V140.6H552.1V135.1H561.2V135.1H570.2V135.1H579.3V135.1H588.4V132.4H597.5V132.4H606.5V132.4H615.6V132.4H624.7V132.4H633.8V132.4H642.8V132.4H651.9V132.4H661.0V129.7H670.0V129.7H679.1V129.7H688.2V129.7H697.3V129.7H706.3V118.8H715.4V118.8H724.5V118.8H733.6V118.8H742.6V118.8H751.7V118.8H760.8V118.8H769.9V118.8H778.9V124.2H788.0" fill="none" stroke="#8B949E" stroke-width="2"/><path d="M44.0,229.8H53.1V230.9H62.1V230.9H71.2V230.9H80.3V230.9H89.4V230.9H98.4V230.9H107.5V230.9H116.6V230.9H125.7V230.9H134.7V230.9H143.8V230.9H152.9V230.9H162.0V230.9H171.0V230.9H180.1V230.9H189.2V230.9H198.2V229.8H207.3V229.8H216.4V229.8H225.5V229.8H234.5V229.8H243.6V229.8H252.7V229.8H261.8V229.8H270.8V229.8H279.9V229.8H289.0V229.8H298.0V229.8H307.1V229.8H316.2V229.8H325.3V229.8H334.3V229.8H343.4V229.8H352.5V230.9H361.6V230.9H370.6V230.9H379.7V230.9H388.8V230.9H397.9V233.0H406.9V233.0H416.0V233.0H425.1V233.0H434.1V233.0H443.2V233.0H452.3V233.0H461.4V233.0H470.4V236.3H479.5V236.3H488.6V236.3H497.7V236.3H506.7V235.2H515.8V235.2H524.9V235.2H534.0V235.2H543.0V235.2H552.1V237.4H561.2V237.4H570.2V237.4H579.3V237.4H588.4V235.2H597.5V235.2H606.5V235.2H615.6V235.2H624.7V235.2H633.8V235.2H642.8V235.2H651.9V235.2H661.0V239.6H670.0V239.6H679.1V239.6H688.2V239.6H697.3V239.6H706.3V243.9H715.4V243.9H724.5V243.9H733.6V243.9H742.6V246.1H751.7V246.1H760.8V246.1H769.9V246.1H778.9V247.2H788.0" fill="none" stroke="#F5B041" stroke-width="2.6"/><path d="M44.0,143.3H53.1V140.6H62.1V140.6H71.2V140.6H80.3V140.6H89.4V140.6H98.4V140.6H107.5V140.6H116.6V140.6H125.7V140.6H134.7V140.6H143.8V140.6H152.9V140.6H162.0V140.6H171.0V140.6H180.1V140.6H189.2V140.6H198.2V140.6H207.3V140.6H216.4V140.6H225.5V140.6H234.5V140.6H243.6V140.6H252.7V140.6H261.8V140.6H270.8V140.6H279.9V140.6H289.0V140.6H298.0V140.6H307.1V140.6H316.2V140.6H325.3V140.6H334.3V140.6H343.4V140.6H352.5V140.6H361.6V140.6H370.6V140.6H379.7V140.6H388.8V140.6H397.9V135.1H406.9V135.1H416.0V135.1H425.1V135.1H434.1V135.1H443.2V135.1H452.3V135.1H461.4V135.1H470.4V121.5H479.5V121.5H488.6V121.5H497.7V121.5H506.7V113.4H515.8V113.4H524.9V113.4H534.0V113.4H543.0V113.4H552.1V107.9H561.2V107.9H570.2V107.9H579.3V107.9H588.4V107.9H597.5V107.9H606.5V107.9H615.6V107.9H624.7V107.9H633.8V107.9H642.8V107.9H651.9V107.9H661.0V91.6H670.0V91.6H679.1V91.6H688.2V91.6H697.3V91.6H706.3V64.4H715.4V64.4H724.5V64.4H733.6V64.4H742.6V50.8H751.7V50.8H760.8V50.8H769.9V50.8H778.9V26.3H788.0" fill="none" stroke="#2DD4BF" stroke-width="2.6"/>
+<text x="416.0" y="322" text-anchor="middle">Hours before kick-off · Winamax odds</text></svg>
+<div class="legend"><span><i style="background:var(--teal)"></i>Watford win</span><span><i style="background:var(--muted)"></i>Draw</span><span><i style="background:var(--amber)"></i>Everton win</span></div>
+<div class="muted" style="font-size:14px;margin-top:10px">454,410 snapshots · 373 matches · January → October 2022. Here the market drops Watford (3.55 → 5.70)… and the match ends 0-0.</div>
+</div>
+</div>
+</section>
+<!-- 5 NETTOYAGE (Ahmed) -->
+<section class="slide" data-notes="AHMED — 1:15
+• The raw data cannot be used as is.
+• Time zones: snapshots in UTC, kick-off in UK local time → we convert kick-off to UTC before filtering (click “</> time zones” if needed). Result: 0 snapshots after kick-off, so no information leakage.
+• The scrape also contained the Russian league, also called “Premier League”: removed.
+• Team names harmonised, then one row per match → 275 matches.
+• Odds change in only 1.2% of snapshots: the unit of analysis is the match, not the snapshot.">
+<div class="kicker">DATA CLEANING</div><h2>Clean before you learn</h2>
+<div class="toprights"><span class="chip" data-pop="utc">&lt;/&gt; time zones</span></div>
+<div class="row">
+<div class="card" style="flex:1"><div class="big blue">373 → 275</div><div class="muted" style="margin-top:10px;font-size:15px">usable matches</div></div>
+<div class="card" style="flex:1"><div class="big blue">0</div><div class="muted" style="margin-top:10px;font-size:15px">odds taken after kick-off</div></div>
+<div class="card" style="flex:1"><div class="big blue">1.2%</div><div class="muted" style="margin-top:10px;font-size:15px">of snapshots actually change the odds</div></div>
+</div>
+<div class="col" style="flex:1;justify-content:space-evenly;margin-top:10px">
+<div style="display:flex;gap:18px;align-items:center"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#5B8DEF" style="color:#5B8DEF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M256,8C119,8,8,119,8,256S119,504,256,504,504,393,504,256,393,8,256,8Zm92.49,313h0l-20,25a16,16,0,0,1-22.49,2.5h0l-67-49.72a40,40,0,0,1-15-31.23V112a16,16,0,0,1,16-16h32a16,16,0,0,1,16,16V256l58,42.5A16,16,0,0,1,348.49,321Z"></path></svg></div><b style="font-size:20px;width:290px;flex:none">Time zones</b><div class="muted" style="font-size:17px;line-height:1.4">Snapshots in UTC, matches in UK time: we convert before filtering, otherwise in-play odds slip into the data.</div></div><div style="display:flex;gap:18px;align-items:center"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#5B8DEF" style="color:#5B8DEF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M349.565 98.783C295.978 98.783 251.721 64 184.348 64c-24.955 0-47.309 4.384-68.045 12.013a55.947 55.947 0 0 0 3.586-23.562C118.117 24.015 94.806 1.206 66.338.048 34.345-1.254 8 24.296 8 56c0 19.026 9.497 35.825 24 45.945V488c0 13.255 10.745 24 24 24h16c13.255 0 24-10.745 24-24v-94.4c28.311-12.064 63.582-22.122 114.435-22.122 53.588 0 97.844 34.783 165.217 34.783 48.169 0 86.667-16.294 122.505-40.858C506.84 359.452 512 349.571 512 339.045v-243.1c0-23.393-24.269-38.87-45.485-29.016-34.338 15.948-76.454 31.854-116.95 31.854z"></path></svg></div><b style="font-size:20px;width:290px;flex:none">A fake "Premier League"</b><div class="muted" style="font-size:17px;line-height:1.4">The scrape also contained the Russian league, which has the same name: those matches are removed.</div></div><div style="display:flex;gap:18px;align-items:center"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" color="#5B8DEF" style="color:#5B8DEF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M256.47 216.77l86.73 109.18s-16.6 102.36-76.57 150.12C206.66 523.85 0 510.19 0 510.19s3.8-23.14 11-55.43l94.62-112.17c3.97-4.7-.87-11.62-6.65-9.5l-60.4 22.09c14.44-41.66 32.72-80.04 54.6-97.47 59.97-47.76 163.3-40.94 163.3-40.94zM636.53 31.03l-19.86-25c-5.49-6.9-15.52-8.05-22.41-2.56l-232.48 177.8-34.14-42.97c-5.09-6.41-15.14-5.21-18.59 2.21l-25.33 54.55 86.73 109.18 58.8-12.45c8-1.69 11.42-11.2 6.34-17.6l-34.09-42.92 232.48-177.8c6.89-5.48 8.04-15.53 2.55-22.44z"></path></svg></div><b style="font-size:20px;width:290px;flex:none">One row per match</b><div class="muted" style="font-size:17px;line-height:1.4">Team names harmonised across sources, then a match's ~1,360 snapshots summarised in a single row.</div></div>
+</div>
+</section>
+<!-- 6 VARIABLES -->
+<section class="slide" data-notes="BORIS — 0:40
+• 19 features, all known before kick-off.
+• Market: opening, closing, change, volatility, implied probabilities.
+• Elo (click “</> Elo”): fixed this summer — we had an Elo computed with future matches; now it is recomputed match by match and frozen before each match. K = 20, home advantage = 60 points.
+• Form over the last 5 matches.
+• We exclude in-match stats: that is the leakage trap.">
+<div class="kicker">FEATURES</div><h2>Building features without looking into the future</h2>
+<div class="toprights"><span class="chip" data-pop="elo">&lt;/&gt; Elo</span></div>
+<div class="row" style="flex:1">
+<div class="card col" style="flex:1;gap:16px"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M496 384H64V80c0-8.84-7.16-16-16-16H16C7.16 64 0 71.16 0 80v336c0 17.67 14.33 32 32 32h464c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16zM464 96H345.94c-21.38 0-32.09 25.85-16.97 40.97l32.4 32.4L288 242.75l-73.37-73.37c-12.5-12.5-32.76-12.5-45.25 0l-68.69 68.69c-6.25 6.25-6.25 16.38 0 22.63l22.62 22.62c6.25 6.25 16.38 6.25 22.63 0L192 237.25l73.37 73.37c12.5 12.5 32.76 12.5 45.25 0l96-96 32.4 32.4c15.12 15.12 40.97 4.41 40.97-16.97V112c.01-8.84-7.15-16-15.99-16z"></path></svg></div><b style="font-size:23px">The market</b><ul class="b"><li>Opening and closing odds</li><li>Change and volatility</li><li>Implied probabilities, margin</li></ul></div><div class="card col" style="flex:1;gap:16px"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 576 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M552 64H448V24c0-13.3-10.7-24-24-24H152c-13.3 0-24 10.7-24 24v40H24C10.7 64 0 74.7 0 88v56c0 35.7 22.5 72.4 61.9 100.7 31.5 22.7 69.8 37.1 110 41.7C203.3 338.5 240 360 240 360v72h-48c-35.3 0-64 20.7-64 56v12c0 6.6 5.4 12 12 12h296c6.6 0 12-5.4 12-12v-12c0-35.3-28.7-56-64-56h-48v-72s36.7-21.5 68.1-73.6c40.3-4.6 78.6-19 110-41.7 39.3-28.3 61.9-65 61.9-100.7V88c0-13.3-10.7-24-24-24zM99.3 192.8C74.9 175.2 64 155.6 64 144v-16h64.2c1 32.6 5.8 61.2 12.8 86.2-15.1-5.2-29.2-12.4-41.7-21.4zM512 144c0 16.1-17.7 36.1-35.3 48.8-12.5 9-26.7 16.2-41.8 21.4 7-25 11.8-53.6 12.8-86.2H512v16z"></path></svg></div><b style="font-size:23px">Strength</b><ul class="b"><li>Elo recomputed match by match since 1993</li><li>Rating frozen just before kick-off</li><li>Elo gap between the two teams</li></ul></div><div class="card col" style="flex:1;gap:16px"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M320.2 243.8l-49.7 99.4c-6 12.1-23.4 11.7-28.9-.6l-56.9-126.3-30 71.7H60.6l182.5 186.5c7.1 7.3 18.6 7.3 25.7 0L451.4 288H342.3l-22.1-44.2zM473.7 73.9l-2.4-2.5c-51.5-52.6-135.8-52.6-187.4 0L256 100l-27.9-28.5c-51.5-52.7-135.9-52.7-187.4 0l-2.4 2.4C-10.4 123.7-12.5 203 31 256h102.4l35.9-86.2c5.4-12.9 23.6-13.2 29.4-.4l58.2 129.3 49-97.9c5.9-11.8 22.7-11.8 28.6 0l27.6 55.2H481c43.5-53 41.4-132.3-7.3-182.1z"></path></svg></div><b style="font-size:23px">Form</b><ul class="b"><li>Last 5 league matches</li><li>Points and goal difference</li><li>Only matches already played</li></ul></div>
+</div>
+<div class="card" style="margin-top:16px;padding:14px 24px;display:flex;gap:20px;align-items:center">
+<div class="formula" style="flex:1">R'<sub>A</sub> = R<sub>A</sub> + K (S − E)&nbsp;&nbsp;&nbsp;with&nbsp;&nbsp;E = 1 / (1 + 10<sup>(R<sub>B</sub> − R<sub>A</sub> − 60)/400</sup>)</div>
+<div class="muted" style="font-size:13px">K = 20 · S = 1 / 0.5 / 0</div>
+</div>
+<div class="card" style="margin-top:14px;display:flex;gap:16px;align-items:center;padding:16px 24px">
+<div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#F0605D" style="color:#F0605D" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M256 8C119.034 8 8 119.033 8 256s111.034 248 248 248 248-111.034 248-248S392.967 8 256 8zm130.108 117.892c65.448 65.448 70 165.481 20.677 235.637L150.47 105.216c70.204-49.356 170.226-44.735 235.638 20.676zM125.892 386.108c-65.448-65.448-70-165.481-20.677-235.637L361.53 406.784c-70.203 49.356-170.226 44.736-235.638-20.676z"></path></svg></div>
+<div style="font-size:16px"><b class="red">Excluded: </b>shots, corners, cards, goals of the match itself. They are only known after the match: using them would be cheating (data leakage).</div>
+</div>
+</section>
+<!-- 7 ANALYSE (Ahmed) -->
+<section class="slide" data-notes="AHMED — 1:15
+• Split: 46% home, 32% away, 22% draws. The market is close to the real frequencies.
+• The features are not normal (Shapiro test) → Kruskal-Wallis to compare the 3 outcomes: implied probabilities, Elo, volatility and form are highly significant; the margin and the draw-odds change are not.
+• The target is nominal: no Pearson correlation but a χ² test → Cramér's V 0.42.
+• Implied probabilities and Elo are highly correlated (0.95): they measure the same thing, team strength.
+• Code: “</> statistical tests”.">
+<div class="kicker">THE ANALYSIS</div><h2>What the data tells us</h2>
+<div class="toprights"><span class="chip" data-pop="stats">&lt;/&gt; statistical tests</span></div>
+<div class="row" style="flex:1;min-height:0">
+<div class="card" style="width:430px;flex:none;display:flex;flex-direction:column">
+<div class="ctitle">Outcomes of the 275 matches (%)</div>
+<div style="flex:1;padding-top:22px"><div class="vb" style="height:230px"><div class="g"><div class="bars"><div class="bar" style="height:92.4%;background:var(--teal)"><em style="color:var(--text)">46%</em></div><div class="bar" style="height:87.4%;background:var(--blue)"><em style="color:var(--muted)">44%</em></div></div><div class="lab">Home</div></div><div class="g"><div class="bars"><div class="bar" style="height:44.4%;background:var(--teal)"><em style="color:var(--text)">22%</em></div><div class="bar" style="height:48.0%;background:var(--blue)"><em style="color:var(--muted)">24%</em></div></div><div class="lab">Draw</div></div><div class="g"><div class="bars"><div class="bar" style="height:63.2%;background:var(--teal)"><em style="color:var(--text)">32%</em></div><div class="bar" style="height:64.6%;background:var(--blue)"><em style="color:var(--muted)">32%</em></div></div><div class="lab">Away</div></div></div></div>
+<div class="legend"><span><i style="background:var(--teal)"></i>Observed frequency</span><span><i style="background:var(--blue)"></i>Mean implied prob.</span></div>
+</div>
+<div class="card" style="flex:1">
+<div class="ctitle">Which features separate home / draw / away? (Kruskal-Wallis H)</div>
+<div class="hb" style="grid-template-columns:190px 1fr"><div class="l">Home prob.</div><div class="t" style="height:20px"><i style="width:83.9%;background:var(--teal)"></i><em style="left:calc(83.9% + 8px)">57.2</em></div><div class="l">Away prob.</div><div class="t" style="height:20px"><i style="width:81.7%;background:var(--teal)"></i><em style="left:calc(81.7% + 8px)">55.7</em></div><div class="l">Elo gap</div><div class="t" style="height:20px"><i style="width:72.2%;background:var(--teal)"></i><em style="left:calc(72.2% + 8px)">49.2</em></div><div class="l">Away odds volatility</div><div class="t" style="height:20px"><i style="width:67.0%;background:var(--teal)"></i><em style="left:calc(67.0% + 8px)">45.7</em></div><div class="l">Home odds volatility</div><div class="t" style="height:20px"><i style="width:62.2%;background:var(--teal)"></i><em style="left:calc(62.2% + 8px)">42.4</em></div><div class="l">Form (goal diff.)</div><div class="t" style="height:20px"><i style="width:42.7%;background:var(--teal)"></i><em style="left:calc(42.7% + 8px)">29.1</em></div><div class="l">Form (points)</div><div class="t" style="height:20px"><i style="width:30.9%;background:var(--teal)"></i><em style="left:calc(30.9% + 8px)">21.1</em></div><div class="l">Bookmaker margin</div><div class="t" style="height:20px"><i style="width:2.8%;background:var(--muted)"></i><em style="left:calc(2.8% + 8px)">1.9</em></div><div class="l">Draw odds change</div><div class="t" style="height:20px"><i style="width:0.3%;background:var(--muted)"></i><em style="left:calc(0.3% + 8px)">0.2</em></div></div><div class="muted" style="font-size:12px;margin-top:10px"><span class="teal">■</span> p &lt; 0.001 &nbsp;&nbsp; <span>■</span> not significant</div>
+</div>
+</div>
+<div class="row" style="margin-top:16px">
+<div style="flex:1"><b class="blue" style="font-size:17px">Draws = 22%</b><div class="muted" style="font-size:14px;margin-top:4px">The rarest class, and the hardest to predict.</div></div>
+<div style="flex:1"><b class="blue" style="font-size:17px">Kruskal-Wallis</b><div class="muted" style="font-size:14px;margin-top:4px">Non-normal features → non-parametric test. Odds, Elo and form: p &lt; 0.001.</div></div>
+<div style="flex:1"><b class="blue" style="font-size:17px">χ² favourite × outcome</b><div class="muted" style="font-size:14px;margin-top:4px">Cramér's V = 0.42: the favourite often wins, but not always.</div></div>
+</div>
+</section>
+<!-- 8 PROTOCOLE -->
+<section class="slide" data-notes="BORIS — 0:40
+• Chronological split: train on the past, test on the future (192 / 83 matches).
+• Everything goes through a scikit-learn Pipeline (“</> Pipeline”): imputation, scaling and selection are fitted on the training set only.
+• Hyperparameters chosen with GridSearchCV + TimeSeriesSplit (“</> GridSearchCV”); the test set is used only once.
+• Metric: log-loss = −(1/n) Σ ln(probability given to the true outcome); random = ln 3 ≈ 1.099 (“</> log_loss”).
+• The opponent is not chance, it is the bookmaker.">
+<div class="kicker">THE PROTOCOL</div><h2>Evaluate like in real life: we predict the future</h2>
+<div class="toprights"><span class="chip" data-pop="prep">&lt;/&gt; Pipeline</span><span class="chip" data-pop="grid">&lt;/&gt; GridSearchCV</span><span class="chip" data-pop="loss">&lt;/&gt; log_loss</span></div>
+<div style="display:flex;gap:8px;margin-top:6px">
+<div style="flex:192;background:var(--teal);color:var(--bg);border-radius:10px;padding:20px;text-align:center;font-weight:700;font-size:18px">Training · 192 matches · Jan → Aug 2022</div>
+<div style="flex:83;background:var(--amber);color:var(--bg);border-radius:10px;padding:20px;text-align:center;font-weight:700;font-size:16px">Test · 83 matches · Aug → Oct</div>
+</div>
+<div class="muted" style="text-align:right;font-size:12px;margin-top:6px">time →</div>
+<div class="row" style="margin-top:14px;flex:1">
+<div class="card col" style="flex:1"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M256,8C119,8,8,119,8,256S119,504,256,504,504,393,504,256,393,8,256,8Zm92.49,313h0l-20,25a16,16,0,0,1-22.49,2.5h0l-67-49.72a40,40,0,0,1-15-31.23V112a16,16,0,0,1,16-16h32a16,16,0,0,1,16,16V256l58,42.5A16,16,0,0,1,348.49,321Z"></path></svg></div><b style="font-size:19px">Never shuffle</b><div class="muted" style="font-size:14.5px">Chronological split; settings chosen by rolling validation (TimeSeriesSplit) inside the training set. The test set is used only once.</div></div>
+<div class="card col" style="flex:1"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M112 224c61.9 0 112-50.1 112-112S173.9 0 112 0 0 50.1 0 112s50.1 112 112 112zm0-160c26.5 0 48 21.5 48 48s-21.5 48-48 48-48-21.5-48-48 21.5-48 48-48zm224 224c-61.9 0-112 50.1-112 112s50.1 112 112 112 112-50.1 112-112-50.1-112-112-112zm0 160c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zM392.3.2l31.6-.1c19.4-.1 30.9 21.8 19.7 37.8L77.4 501.6a23.95 23.95 0 0 1-19.6 10.2l-33.4.1c-19.5 0-30.9-21.9-19.7-37.8l368-463.7C377.2 4 384.5.2 392.3.2z"></path></svg></div><b style="font-size:19px">The right metric</b><div class="muted" style="font-size:14.5px">Log-loss: we judge the probabilities, not just the right pick. Essential with 22% draws.</div></div>
+<div class="card col" style="flex:1"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M256 336h-.02c0-16.18 1.34-8.73-85.05-181.51-17.65-35.29-68.19-35.36-85.87 0C-2.06 328.75.02 320.33.02 336H0c0 44.18 57.31 80 128 80s128-35.82 128-80zM128 176l72 144H56l72-144zm511.98 160c0-16.18 1.34-8.73-85.05-181.51-17.65-35.29-68.19-35.36-85.87 0-87.12 174.26-85.04 165.84-85.04 181.51H384c0 44.18 57.31 80 128 80s128-35.82 128-80h-.02zM440 320l72-144 72 144H440zm88 128H352V153.25c23.51-10.29 41.16-31.48 46.39-57.25H528c8.84 0 16-7.16 16-16V48c0-8.84-7.16-16-16-16H383.64C369.04 12.68 346.09 0 320 0s-49.04 12.68-63.64 32H112c-8.84 0-16 7.16-16 16v32c0 8.84 7.16 16 16 16h129.61c5.23 25.76 22.87 46.96 46.39 57.25V448H112c-8.84 0-16 7.16-16 16v32c0 8.84 7.16 16 16 16h416c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16z"></path></svg></div><b style="font-size:19px">The right opponent</b><div class="muted" style="font-size:14.5px">Benchmark to beat: the bookmaker closing probabilities, not chance.</div></div>
+</div>
+<div class="formula" style="margin-top:16px;font-size:16px">LogLoss = −(1/n) Σ ln p̂(true outcome)&nbsp;&nbsp;&nbsp;&nbsp;<span class="muted">random: ln 3 ≈ 1.099 · bookmaker: 0.948</span></div>
+</section>
+<!-- 9 RESULTATS -->
+<section class="slide" data-notes="BORIS — 0:40
+• v0.1 baseline and AutoML; v0.2 course models tuned by grid search; v0.3 ensembles; v0.4 MLP (outside the course, justified by Bunker & Thabtah 2019).
+• Best: bagging of 50 logistic regressions, 0.970, better than the baseline (0.989). Code: “</> Bagging”.
+• Voting and stacking (“</> Voting / Stacking”) do not do better.
+• The bookmaker stays ahead (0.948). Transition: let's see which algorithms worked and which failed.">
+<div class="kicker">RESULTS</div><h2>Four versions, one finding: simple wins</h2>
+<div class="toprights"><span class="chip" data-pop="bag">&lt;/&gt; Bagging</span><span class="chip" data-pop="stack">&lt;/&gt; Voting / Stacking</span></div>
+<div class="row" style="flex:1">
+<div class="card" style="flex:1">
+<div class="ctitle">Log-loss on the 83 test matches (lower = better)</div>
+<div class="hb" style="grid-template-columns:230px 1fr"><div class="l">Bookmaker</div><div class="t" style="height:24px"><i style="width:20.5%;background:var(--amber)"></i><em style="left:calc(20.5% + 8px)">0.948</em></div><div class="l">Bagging LR (v0.3)</div><div class="t" style="height:24px"><i style="width:36.7%;background:var(--teal)"></i><em style="left:calc(36.7% + 8px)">0.970</em></div><div class="l">Tuned logistic reg. (v0.2)</div><div class="t" style="height:24px"><i style="width:40.3%;background:#3A4656"></i><em style="left:calc(40.3% + 8px)">0.975</em></div><div class="l">AutoML v0.1</div><div class="t" style="height:24px"><i style="width:44.7%;background:#3A4656"></i><em style="left:calc(44.7% + 8px)">0.981</em></div><div class="l">Baseline LR (v0.1)</div><div class="t" style="height:24px"><i style="width:50.6%;background:#3A4656"></i><em style="left:calc(50.6% + 8px)">0.989</em></div><div class="l">Soft voting (v0.3)</div><div class="t" style="height:24px"><i style="width:55.7%;background:#3A4656"></i><em style="left:calc(55.7% + 8px)">0.996</em></div><div class="l">Stacking (v0.3)</div><div class="t" style="height:24px"><i style="width:61.6%;background:#3A4656"></i><em style="left:calc(61.6% + 8px)">1.004</em></div><div class="l">SVM (v0.2)</div><div class="t" style="height:24px"><i style="width:62.3%;background:#3A4656"></i><em style="left:calc(62.3% + 8px)">1.005</em></div><div class="l">Gradient boosting (v0.2)</div><div class="t" style="height:24px"><i style="width:63.8%;background:#3A4656"></i><em style="left:calc(63.8% + 8px)">1.007</em></div><div class="l">MLP (v0.4)</div><div class="t" style="height:24px"><i style="width:77.7%;background:#3A4656"></i><em style="left:calc(77.7% + 8px)">1.026</em></div><div class="l">Random forest (v0.2)</div><div class="t" style="height:24px"><i style="width:79.2%;background:#3A4656"></i><em style="left:calc(79.2% + 8px)">1.028</em></div></div>
+</div>
+<div class="col" style="width:330px;flex:none;gap:26px;padding-top:8px">
+<div><div class="big teal">0.970</div><div class="muted" style="font-size:15px;margin-top:6px">Best model: bagging of 50 logistic regressions (v0.3)</div></div>
+<div><div class="big amber">0.948</div><div class="muted" style="font-size:15px;margin-top:6px">The bookmaker stays ahead</div></div>
+<div><div class="big">192</div><div class="muted" style="font-size:15px;margin-top:6px">training matches: too few for forests and the neural network, which memorise them</div></div>
+</div>
+</div>
+</section>
+<!-- 10 ALGORITHMES -->
+<section class="slide" data-notes="BORIS — 0:50
+• The classic algorithms tested: logistic regression, SVM, random forest, gradient boosting, then ensembles and MLP. Each row has its code button.
+• The chart compares training and validation log-loss: linear models have a small gap (they generalise), forests and boosting a large gap (overfitting on 192 matches).
+• The MLP was unstable at first (0.97 to 1.59 depending on the seed); a strong L2 penalty (alpha = 10) stabilises it, but it remains worse.">
+<div class="kicker">ALGORITHMS</div><h2>What worked, what failed</h2>
+<div class="row" style="flex:1;min-height:0">
+<div class="card" style="width:520px;flex:none;display:flex;flex-direction:column">
+<div class="ctitle">Training / validation gap = overfitting</div>
+<div style="flex:1;padding-top:26px"><div class="vb" style="height:300px;gap:14px"><div class="g"><div class="bars"><div class="bar" style="width:34px;height:65.3%;background:var(--muted)"><em style="color:var(--muted)">0.95</em></div><div class="bar" style="width:34px;height:72.0%;background:var(--teal)"><em style="color:var(--text)">0.97</em></div></div><div class="lab">Logistic reg.</div></div><div class="g"><div class="bars"><div class="bar" style="width:34px;height:71.3%;background:var(--muted)"><em style="color:var(--muted)">0.96</em></div><div class="bar" style="width:34px;height:75.0%;background:var(--teal)"><em style="color:var(--text)">0.97</em></div></div><div class="lab">SVM</div></div><div class="g"><div class="bars"><div class="bar" style="width:34px;height:52.7%;background:var(--muted)"><em style="color:var(--muted)">0.91</em></div><div class="bar" style="width:34px;height:74.7%;background:var(--teal)"><em style="color:var(--text)">0.97</em></div></div><div class="lab">MLP</div></div><div class="g"><div class="bars"><div class="bar" style="width:34px;height:28.3%;background:var(--muted)"><em style="color:var(--muted)">0.83</em></div><div class="bar" style="width:34px;height:77.3%;background:var(--teal)"><em style="color:var(--text)">0.98</em></div></div><div class="lab">Random<br>forest</div></div><div class="g"><div class="bars"><div class="bar" style="width:34px;height:26.0%;background:var(--muted)"><em style="color:var(--muted)">0.83</em></div><div class="bar" style="width:34px;height:85.0%;background:var(--teal)"><em style="color:var(--text)">1.00</em></div></div><div class="lab">Gradient<br>boosting</div></div></div><div class="muted" style="font-size:11px;margin-top:4px">axis starts at 0.75</div></div>
+<div class="legend"><span><i style="background:var(--muted)"></i>Training log-loss</span><span><i style="background:var(--teal)"></i>Validation log-loss</span></div>
+</div>
+<div class="col" style="flex:1;gap:13px">
+<div style="display:flex;gap:12px"><b class="teal" style="font-size:19px;width:18px;flex:none">✔</b><div style="flex:1"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">Logistic regression</b><span class="chip sm" data-pop="lr">&lt;/&gt; logistic reg.</span></div><div class="muted" style="font-size:13.5px;margin-top:3px;line-height:1.35">Linear model giving one probability per outcome. Well regularised (C = 0.03, 5 features), it generalises: 0.975 on test.</div></div></div><div style="display:flex;gap:12px"><b class="teal" style="font-size:19px;width:18px;flex:none">✔</b><div style="flex:1"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">Bagging of logistic regressions</b><span class="chip sm" data-pop="bag">&lt;/&gt; bagging</span></div><div class="muted" style="font-size:13.5px;margin-top:3px;line-height:1.35">50 models on 80% of the matches, averaged: less variance, best score (0.970).</div></div></div><div style="display:flex;gap:12px"><b class="red" style="font-size:19px;width:18px;flex:none">✘</b><div style="flex:1"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">Random forest, gradient boosting</b><span class="chip sm" data-pop="rf">&lt;/&gt; random forest</span><span class="chip sm" data-pop="gb">&lt;/&gt; gradient boosting</span></div><div class="muted" style="font-size:13.5px;margin-top:3px;line-height:1.35">Hundreds of decision trees: they memorise the 192 matches (train/validation gap of 0.15 to 0.18).</div></div></div><div style="display:flex;gap:12px"><b class="red" style="font-size:19px;width:18px;flex:none">✘</b><div style="flex:1"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">SVM, voting, stacking</b><span class="chip sm" data-pop="svm">&lt;/&gt; SVM</span><span class="chip sm" data-pop="stack">&lt;/&gt; stacking</span></div><div class="muted" style="font-size:13.5px;margin-top:3px;line-height:1.35">No better than logistic regression alone: 0.996 to 1.005.</div></div></div><div style="display:flex;gap:12px"><b class="red" style="font-size:19px;width:18px;flex:none">✘</b><div style="flex:1"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">Neural network (MLP)</b><span class="chip sm" data-pop="mlp">&lt;/&gt; MLP</span></div><div class="muted" style="font-size:13.5px;margin-top:3px;line-height:1.35">Unstable at first (0.97 to 1.59 depending on the seed), stabilised by a strong L2 penalty: 1.026.</div></div></div>
+</div>
+</div>
+</section>
+<!-- 11 VERDICT (Ahmed) -->
+<section class="slide" data-notes="AHMED — 1:00
+• The ranking alone is not enough on 83 matches: we must measure uncertainty.
+• Paired bootstrap (2,000 resamples) of the match-by-match log-loss difference between the best model and the bookmaker: +0.023, 95% CI [−0.004; 0.048]. Code: “</> bootstrap”.
+• The interval contains 0 → no significant difference: as good as the market, not better.
+• Confusion matrix: no draw predicted, like the bookmaker's favourite.">
+<div class="kicker">THE VERDICT</div><h2>Did we beat the market? No, but we match it</h2>
+<div class="toprights"><span class="chip" data-pop="loss">&lt;/&gt; bootstrap</span></div>
+<div class="row">
+<div class="card" style="flex:1">
+<b style="font-size:16px">Log-loss difference: best model − bookmaker</b>
+<div style="position:relative;height:120px;margin:16px 10px 10px">
+<div style="position:absolute;left:23.52941176470588%;top:10px;bottom:22px;border-left:2px dashed var(--muted)"></div>
+<div style="position:absolute;left:18.705882352941174%;width:61.41176470588235%;top:52px;height:14px;border-radius:7px;background:var(--blue)"></div>
+<div style="position:absolute;left:calc(50.11764705882352% - 10px);top:49px;width:20px;height:20px;border-radius:50%;background:var(--text)"></div>
+<b style="position:absolute;left:calc(50.11764705882352% - 40px);top:14px;width:80px;text-align:center;font-size:17px">+0.023</b>
+<div class="muted" style="position:absolute;left:calc(23.52941176470588% - 10px);bottom:0;font-size:13px">0</div>
+<div class="muted" style="position:absolute;right:0;top:78px;font-size:13px">95% CI [−0.004; +0.048]</div></div>
+<div class="muted" style="font-size:14.5px">Paired bootstrap, 2,000 resamples over the 83 matches. The interval contains 0: the difference is not significant.</div>
+</div>
+<div style="width:400px;flex:none">
+<table class="cm">
+<tr><td class="h"></td><td class="h">Pred. home</td><td class="h">Pred. draw</td><td class="h">Pred. away</td></tr>
+<tr><td class="h">Actual home</td><td>30</td><td class="z">0</td><td>12</td></tr>
+<tr><td class="h">Actual draw</td><td>13</td><td class="z">0</td><td>9</td></tr>
+<tr><td class="h">Actual away</td><td>5</td><td class="z">0</td><td>14</td></tr>
+</table>
+<b class="red" style="font-size:18px;display:block;margin-top:14px">No draw predicted</b>
+<div class="muted" style="font-size:14.5px;margin-top:4px">All 22 test draws are missed, exactly as with the bookmaker's favourite.</div>
+</div>
+</div>
+<div class="card" style="margin-top:auto;margin-bottom:10px;font-size:17px"><b class="blue">Statistical conclusion&nbsp;&nbsp;</b>our models are as good as the market, not better: it already prices in almost all the information.</div>
+</section>
+<!-- 12 PARIS -->
+<section class="slide" data-notes="BORIS — 0:35
+• Simple economic test (“</> value_bets”): we bet 1 unit when model probability × odds > 1.
+• All strategies lose (−19% to −31%), more than always backing the favourite (−7%, close to the margin).
+• No economic value: consistent with Ahmed's statistical verdict. With 83 matches the result is still noisy.
+• No Kelly: fixed stake only.">
+<div class="kicker">THE FINANCIAL TEST</div><h2>What if we had bet?</h2>
+<div class="toprights"><span class="chip" data-pop="bet">&lt;/&gt; value_bets</span></div>
+<div class="row" style="flex:1">
+<div class="card" style="flex:1">
+<div class="ctitle">Betting return on the 83 test matches (fixed 1-unit stake)</div>
+<div class="hb" style="grid-template-columns:160px 1fr;gap:16px 12px;margin-top:20px"><div class="l">Always the favourite</div><div class="t" style="height:38px"><i style="width:17.2%;background:var(--amber)"></i><em style="left:calc(17.2% + 8px);top:10px;font-size:15px">-7.1%</em></div><div class="l">Baseline LR</div><div class="t" style="height:38px"><i style="width:45.7%;background:var(--red)"></i><em style="left:calc(45.7% + 8px);top:10px;font-size:15px">-18.8%</em></div><div class="l">AutoML v0.1</div><div class="t" style="height:38px"><i style="width:45.9%;background:var(--red)"></i><em style="left:calc(45.9% + 8px);top:10px;font-size:15px">-18.9%</em></div><div class="l">MLP</div><div class="t" style="height:38px"><i style="width:67.3%;background:var(--red)"></i><em style="left:calc(67.3% + 8px);top:10px;font-size:15px">-27.7%</em></div><div class="l">Bagging LR</div><div class="t" style="height:38px"><i style="width:74.1%;background:var(--red)"></i><em style="left:calc(74.1% + 8px);top:10px;font-size:15px">-30.5%</em></div></div><div class="muted" style="font-size:13px;margin-top:22px">Number of bets: favourite 83 · baseline 83 · AutoML 67 · MLP 82 · bagging 78</div>
+</div>
+<div class="col" style="width:380px;flex:none;gap:20px">
+<div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#F5B041" style="color:#F5B041" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M0 405.3V448c0 35.3 86 64 192 64s192-28.7 192-64v-42.7C342.7 434.4 267.2 448 192 448S41.3 434.4 0 405.3zM320 128c106 0 192-28.7 192-64S426 0 320 0 128 28.7 128 64s86 64 192 64zM0 300.4V352c0 35.3 86 64 192 64s192-28.7 192-64v-51.6c-41.3 34-116.9 51.6-192 51.6S41.3 334.4 0 300.4zm416 11c57.3-11.1 96-31.7 96-55.4v-42.7c-23.2 16.4-57.3 27.6-96 34.5v63.6zM192 160C86 160 0 195.8 0 240s86 80 192 80 192-35.8 192-80-86-80-192-80zm219.3 56.3c60-10.8 100.7-32 100.7-56.3v-42.7c-35.5 25.1-96.5 38.6-160.7 41.8 29.5 14.3 51.2 33.5 60 57.2z"></path></svg></div><b style="font-size:19px">The rule</b></div>
+<div class="muted" style="font-size:15px;margin:12px 0 10px">We bet when the model sees positive value:</div>
+<div class="mono amber" style="font-size:17px;font-weight:700">E[gain] = p̂ × odds − 1 &gt; 0</div></div>
+<div class="card" style="flex:1"><div style="display:flex;gap:12px;align-items:center"><div class="ico"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M466.5 83.7l-192-80a48.15 48.15 0 0 0-36.9 0l-192 80C27.7 91.1 16 108.6 16 128c0 198.5 114.5 335.7 221.5 380.3 11.8 4.9 25.1 4.9 36.9 0C360.1 472.6 496 349.3 496 128c0-19.4-11.7-36.9-29.5-44.3zM256.1 446.3l-.1-381 175.9 73.3c-3.3 151.4-82.1 261.1-175.8 307.7z"></path></svg></div><b style="font-size:19px">The result</b></div>
+<div class="muted" style="font-size:15px;margin-top:12px;line-height:1.45">Every strategy loses. Always backing the favourite loses 7%, almost exactly the bookmaker margin: the price paid to the market.</div></div>
+</div>
+</div>
+</section>
+<!-- 13 RETENIR -->
+<section class="slide" data-notes="BORIS — 0:20
+• Three messages: clean pipeline, honest result, clear next step (more data).
+• Open for questions (2 min). The </> buttons on earlier slides can help during questions.">
+<div class="kicker">KEY TAKEAWAYS</div><h2>The market is hard to beat, and that is a result</h2>
+<div class="col" style="gap:20px;flex:1;justify-content:center">
+<div class="card" style="display:flex;gap:22px;align-items:center;padding:30px 30px"><div class="ico" style="width:60px;height:60px"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"></path></svg></div><b style="font-size:23px;width:270px;flex:none">A clean pipeline</b><div class="muted" style="font-size:18px;line-height:1.4">Collection, cleaning, leakage-free features, chronological evaluation, fully reproducible.</div></div><div class="card" style="display:flex;gap:22px;align-items:center;padding:30px 30px"><div class="ico" style="width:60px;height:60px"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" color="#2DD4BF" style="color:#2DD4BF" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M256 336h-.02c0-16.18 1.34-8.73-85.05-181.51-17.65-35.29-68.19-35.36-85.87 0C-2.06 328.75.02 320.33.02 336H0c0 44.18 57.31 80 128 80s128-35.82 128-80zM128 176l72 144H56l72-144zm511.98 160c0-16.18 1.34-8.73-85.05-181.51-17.65-35.29-68.19-35.36-85.87 0-87.12 174.26-85.04 165.84-85.04 181.51H384c0 44.18 57.31 80 128 80s128-35.82 128-80h-.02zM440 320l72-144 72 144H440zm88 128H352V153.25c23.51-10.29 41.16-31.48 46.39-57.25H528c8.84 0 16-7.16 16-16V48c0-8.84-7.16-16-16-16H383.64C369.04 12.68 346.09 0 320 0s-49.04 12.68-63.64 32H112c-8.84 0-16 7.16-16 16v32c0 8.84 7.16 16 16 16h129.61c5.23 25.76 22.87 46.96 46.39 57.25V448H112c-8.84 0-16 7.16-16 16v32c0 8.84 7.16 16 16 16h416c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16z"></path></svg></div><b style="font-size:23px;width:270px;flex:none">An honest result</b><div class="muted" style="font-size:18px;line-height:1.4">Best model at 0.970 vs 0.948 for the bookmaker: a draw, not a win.</div></div><div class="card" style="display:flex;gap:22px;align-items:center;padding:30px 30px"><div class="ico" style="width:60px;height:60px"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" color="#F5B041" style="color:#F5B041" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm144 276c0 6.6-5.4 12-12 12h-92v92c0 6.6-5.4 12-12 12h-56c-6.6 0-12-5.4-12-12v-92h-92c-6.6 0-12-5.4-12-12v-56c0-6.6 5.4-12 12-12h92v-92c0-6.6 5.4-12 12-12h56c6.6 0 12 5.4 12 12v92h92c6.6 0 12 5.4 12 12v56z"></path></svg></div><b style="font-size:23px;width:270px;flex:none">Next steps</b><div class="muted" style="font-size:18px;line-height:1.4">Several seasons of public odds to get enough matches before using complex models, and a dedicated model for draws.</div></div>
+</div>
+<div class="teal" style="font-size:22px;font-weight:700;margin-top:auto;margin-bottom:12px">Thank you — any questions?</div>
+<div style="display:flex;gap:12px;margin-bottom:14px"><a class="chip" href="../report/Report_Group_IF5.pdf" target="_blank" style="text-decoration:none;font-size:15px;padding:8px 16px">Read the final report (PDF)</a><a class="chip" href="Final_Presentation_Group_IF5.pptx" style="text-decoration:none;font-size:15px;padding:8px 16px">Download the PowerPoint</a></div>
+</section>
+</div></div>
+<div id="nav"><button id="prev">←</button><span id="cnt"></span><button id="next">→</button><button id="nbtn">Notes (N)</button><button id="fbtn">Full screen (F)</button></div>
+<div id="notes"></div>
+<div id="help">← → navigate · N notes · F full screen · Esc close code</div>
+<script>
+const POP = {"utc": {"title": "Time zones: UK time → UTC", "formula": "", "code": "raw[\"kickoff\"] = pd.to_datetime(raw[\"Date\"] + \" \" + raw[\"Time\"], dayfirst=True)\n# UK time -> UTC, like the snapshot timestamps\nraw[\"kickoff_utc\"] = (raw[\"kickoff\"].dt.tz_localize(\"Europe/London\")\n                      .dt.tz_convert(\"UTC\").dt.tz_localize(None))\nraw[\"snapshot_time\"] = pd.to_datetime(raw[\"timestamp\"], unit=\"s\")\npre = raw[raw[\"snapshot_time\"] < raw[\"kickoff_utc\"]]\n# result: 0 snapshots taken after kick-off"}, "elo": {"title": "Elo computed match by match", "formula": "E = 1 / (1 + 10^((R_B − R_A − 60)/400))", "code": "K, HOME_ADV = 20, 60\nelo, elo_before = {}, {}\nfor r in past.itertuples():                 # 1993 -> 2023, chronological order\n    rh, ra = elo.get(r.HomeTeam, 1500), elo.get(r.AwayTeam, 1500)\n    elo_before[(r.Date, r.HomeTeam, r.AwayTeam)] = (rh, ra)  # rating BEFORE the match\n    exp_h = 1 / (1 + 10 ** ((ra - rh - HOME_ADV) / 400))\n    res_h = 1 if r.FTR == \"H\" else (0.5 if r.FTR == \"D\" else 0)\n    elo[r.HomeTeam] = rh + K * (res_h - exp_h)\n    elo[r.AwayTeam] = ra - K * (res_h - exp_h)"}, "stats": {"title": "Statistical tests", "formula": "", "code": "for f in features:\n    groups = [m.loc[m[\"FTR\"] == r, f].dropna() for r in [\"H\", \"D\", \"A\"]]\n    h, p = stats.kruskal(*groups)              # non-parametric\n    shapiro_p = stats.shapiro(m[f].dropna())[1]  # normality rejected\n\nct = pd.crosstab(favourite, m[\"FTR\"])          # favourite x outcome\nchi2, p, dof, _ = stats.chi2_contingency(ct)\ncramer_v = np.sqrt(chi2 / (ct.values.sum() * (min(ct.shape) - 1)))\n# chi2 = 47.6  p < 0.001  Cramér's V = 0.42"}, "prep": {"title": "Preprocessing pipeline", "formula": "", "code": "def prep():\n    return [(\"imputer\", SimpleImputer(strategy=\"median\")),\n            (\"scaler\", StandardScaler())]\n\nlr = Pipeline(prep() + [\n        (\"select\", SelectKBest(f_classif, k=5)),   # 5 features out of 19\n        (\"model\", LogisticRegression(C=0.03, max_iter=2000))])\n# imputation, scaling and selection are fitted\n# on the training data only: no leakage"}, "grid": {"title": "GridSearchCV + TimeSeriesSplit", "formula": "", "code": "tscv = TimeSeriesSplit(n_splits=5)   # validation always AFTER training\n\ndef tune(name, pipe, grid):\n    gs = GridSearchCV(pipe, grid, cv=tscv, scoring=\"neg_log_loss\",\n                      return_train_score=True, n_jobs=-1)\n    gs.fit(X_tr, y_tr)\n    i = gs.best_index_\n    train_ll = -gs.cv_results_[\"mean_train_score\"][i]\n    cv_ll = -gs.cv_results_[\"mean_test_score\"][i]\n    return gs.best_estimator_          # train/CV gap = overfitting"}, "bag": {"title": "Bagging: the selected model", "formula": "", "code": "bagging = BaggingClassifier(lr,        # the WHOLE tuned pipeline\n                            n_estimators=50,\n                            max_samples=0.8,   # 80% of the matches per model\n                            random_state=42)\nbagging.fit(X_tr, y_tr)\nproba = bagging.predict_proba(X_te)    # average of the 50 models\n# test log-loss = 0.970\n# 1st version: LogisticRegression alone, without SelectKBest\n#   -> accuracy 0.458: error spotted and fixed (AI_AUDIT #6)"}, "stack": {"title": "Voting and stacking", "formula": "", "code": "voting = VotingClassifier(\n    [(\"lr\", lr), (\"svm\", svm), (\"rf\", rf), (\"gb\", gb)], voting=\"soft\")\n\nstacking = StackingClassifier(\n    [(\"lr\", lr), (\"svm\", svm), (\"rf\", rf), (\"gb\", gb)],\n    final_estimator=LogisticRegression(C=0.1, max_iter=2000),\n    cv=StratifiedKFold(5, shuffle=True, random_state=42),\n    stack_method=\"predict_proba\")\n# TimeSeriesSplit not possible here: folds must cover the whole train set\n# test log-loss: voting 0.996, stacking 1.004"}, "mlp": {"title": "Neural network (MLP)", "formula": "", "code": "mlp = tune(\"MLP\",\n    Pipeline(prep() + [(\"model\", MLPClassifier(max_iter=2000, random_state=42))]),\n    {\"model__hidden_layer_sizes\": [(4,), (8,), (16, 8)],\n     \"model__alpha\": [0.1, 1.0, 3.0, 10.0],          # L2 penalty\n     \"model__early_stopping\": [True, False]})\n# selected: 1 layer of 8 neurons, alpha = 10, no early stopping\n\nfor s in range(10):                    # stability across seeds\n    ...                                # log-loss std: 0.017"}, "loss": {"title": "Log-loss and paired bootstrap", "formula": "LogLoss = −(1/n) Σ ln p̂(true outcome)", "code": "log_loss(y_te, proba, labels=[0, 1, 2])      # scikit-learn\n\ndef ll_each(proba):                           # match-by-match log-loss\n    p_true = proba[np.arange(len(y_te)), y_te.values]\n    return -np.log(np.clip(p_true, 1e-15, 1))\n\ndiff = ll_each(proba_best) - ll_each(proba_book)\nboot = [diff[rng.randint(0, len(diff), len(diff))].mean()\n        for _ in range(2000)]\nnp.percentile(boot, [2.5, 97.5])              # [-0.004; 0.048]"}, "bet": {"title": "The betting rule (value betting)", "formula": "bet if p̂ × odds − 1 > 0", "code": "def value_bets(proba):\n    profit, n_bets = 0.0, 0\n    for i in range(len(y_te)):\n        ev = proba[i] * odds_te[i]       # p x odds for H, D, A\n        k = ev.argmax()\n        if ev[k] > 1:                    # positive expected gain\n            n_bets += 1\n            profit += odds_te[i, k] - 1 if y_te.iloc[i] == k else -1\n    return n_bets, profit\n# bagging LR: 78 bets, -31%   |   always the favourite: -7%"}, "lr": {"title": "Logistic regression", "formula": "", "code": "lr = tune(\"Logistic regression\",\n    Pipeline(prep() + [(\"select\", SelectKBest(f_classif)),\n                       (\"model\", LogisticRegression(max_iter=2000))]),\n    {\"select__k\": [5, 10, \"all\"],\n     \"model__C\": [0.003, 0.01, 0.03, 0.1, 0.3]})   # small C = strong regularisation\n# selected: C = 0.03, 5 features\n# log-loss  train 0.946 | validation 0.966 | test 0.975"}, "rf": {"title": "Random forest", "formula": "", "code": "rf = tune(\"Random forest\",\n    Pipeline(prep() + [(\"model\", RandomForestClassifier(n_estimators=300,\n                                                        random_state=42))]),\n    {\"model__max_depth\": [2, 3, 4],\n     \"model__min_samples_leaf\": [10, 20, 30],\n     \"model__max_features\": [\"sqrt\", 0.5]})\n# selected: depth 4, leaves >= 10\n# log-loss  train 0.835 | validation 0.982 | test 1.028  -> overfitting"}, "gb": {"title": "Gradient boosting", "formula": "", "code": "gb = tune(\"Gradient boosting\",\n    Pipeline(prep() + [(\"model\", GradientBoostingClassifier(random_state=42))]),\n    {\"model__n_estimators\": [30, 60, 100],\n     \"model__max_depth\": [1, 2],\n     \"model__learning_rate\": [0.02, 0.05],\n     \"model__subsample\": [0.7, 1.0]})\n# selected: 60 trees of depth 1, learning rate 0.02\n# log-loss  train 0.828 | validation 1.005 | test 1.007  -> overfitting"}, "svm": {"title": "SVM", "formula": "", "code": "svm = tune(\"SVM\",\n    Pipeline(prep() + [(\"select\", SelectKBest(f_classif)),\n                       (\"model\", SVC(probability=True, random_state=42))]),\n    {\"select__k\": [5, 10, \"all\"],\n     \"model__C\": [0.1, 0.3, 1],\n     \"model__kernel\": [\"linear\", \"rbf\"]})\n# selected: linear kernel, C = 0.3, 5 features\n# log-loss  train 0.964 | validation 0.975 | test 1.005"}};
+const stage=document.getElementById('stage'), slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();
+slides.forEach((s,i)=>{if(i>0){const n=document.createElement('div');n.className='num';n.textContent=i+1;s.appendChild(n);}});
+function closePops(){document.querySelectorAll('.pop.open').forEach(p=>p.classList.remove('open'));}
+function show(i){
+cur=Math.max(0,Math.min(slides.length-1,i));closePops();
+slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+document.getElementById('cnt').textContent=(cur+1)+' / '+slides.length;
+document.getElementById('notes').textContent=slides[cur].dataset.notes||'';
+try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+}
+function anyOpen(){return document.querySelector('.pop.open');}
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape'){closePops();return;}
+if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();if(anyOpen())closePops();else show(cur+1);}
+else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();if(anyOpen())closePops();else show(cur-1);}
+else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+else if(e.key==='n'||e.key==='N')document.getElementById('notes').classList.toggle('open');
+else if(e.key==='f'||e.key==='F')toggleFS();
+});
+function toggleFS(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen();}
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('next').onclick=()=>show(cur+1);
+document.getElementById('nbtn').onclick=()=>document.getElementById('notes').classList.toggle('open');
+document.getElementById('fbtn').onclick=toggleFS;
+// syntax colouring
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+const KW=/\b(def|return|for|in|if|else|import|from|range|lambda|True|False|None)\b/g;
+function hl(code){return code.split('\n').map(line=>{
+let c='',h=-1,q=null;for(let i=0;i<line.length;i++){const ch=line[i];if(q){if(ch===q)q=null;}else if(ch==='"'||ch==="'")q=ch;else if(ch==='#'){h=i;break;}}
+let body=h>=0?line.slice(0,h):line, com=h>=0?line.slice(h):'';
+body=esc(body).replace(/("[^"]*"|'[^']*')|\b(\d+(?:\.\d+)?)\b|\b(def|return|for|in|if|else|import|from|range|lambda|True|False|None)\b/g,(m,s,n,k)=>s?'<span class="s">'+s+'</span>':n?'<span class="n">'+n+'</span>':'<span class="k">'+k+'</span>');
+return body+(com?'<span class="c">'+esc(com)+'</span>':'');}).join('\n');}
+// one popup per slide per key, inside the slide itself
+document.querySelectorAll('.chip[data-pop]').forEach(ch=>{
+const slide=ch.closest('.slide'), key=ch.dataset.pop, P=POP[key];
+let pop=slide.querySelector('.pop[data-key="'+key+'"]');
+if(!pop){pop=document.createElement('div');pop.className='pop';pop.dataset.key=key;
+pop.innerHTML='<div class="ph"><b>'+P.title+'</b><span>click or Esc to close</span>'+(P.formula?'<span class="f">'+P.formula+'</span>':'')+'</div><pre>'+hl(P.code)+'</pre>';
+pop.onclick=()=>pop.classList.remove('open');slide.appendChild(pop);}
+ch.onclick=e=>{e.stopPropagation();const was=pop.classList.contains('open');closePops();if(!was)pop.classList.add('open');};
+});
+setTimeout(()=>document.getElementById('help').style.opacity=0,5000);
+function fromHash(){const h=parseInt(location.hash.slice(1));if(!isNaN(h)&&h-1!==cur)show(h-1);}addEventListener('hashchange',fromHash);show(0);fromHash();
+</script>
+</body>
+</html>
